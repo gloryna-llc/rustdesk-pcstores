@@ -386,7 +386,7 @@ class MyTheme {
     dialogBackgroundColor: Colors.white,
     dividerColor: Color(0xFFDCE4F0),
     appBarTheme: AppBarTheme(
-      backgroundColor: Colors.white,
+      backgroundColor: Color(0xFFFFFFFF),
       foregroundColor: Color(0xFF0F172A),
       elevation: 0,
       shadowColor: Colors.transparent,
@@ -467,7 +467,7 @@ class MyTheme {
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        backgroundColor: Colors.white,
+        backgroundColor: Color(0xFFFFFFFF),
         foregroundColor: Color(0xFF0F172A),
         side: BorderSide(color: Color(0xFFCBD5E1)),
         shape: RoundedRectangleBorder(
@@ -522,7 +522,6 @@ class MyTheme {
       elevation: 0,
     ),
     dialogTheme: DialogTheme(
-      backgroundColor: obsidianSurface,
       elevation: 24,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20.0),
