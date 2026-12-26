@@ -53,6 +53,13 @@ pub type NotifyMessageBox = fn(String, String, String, String) -> dyn Future<Out
 // the executable name of the portable version
 pub const PORTABLE_APPNAME_RUNTIME_ENV_KEY: &str = "RUSTDESK_APPNAME";
 
+pub const PCSTORE_APP_NAME: &str = "PCStoreRemote";
+pub const PCSTORE_DISPLAY_NAME: &str = "PC Store Remote";
+pub const PCSTORE_SERVER_HOST: &str = "remote.futec-soft.com";
+pub const PCSTORE_SERVER_IP: &str = "77.245.12.169";
+pub const PCSTORE_SERVER_KEY: &str = "tFxIr1eO+Gdqu6BYQKnWmRoy1CnKxruZWd7HlNldLic=";
+pub const PCSTORE_SUPPORT_EMAIL: &str = "m_qandeel@pcstores.com.jo";
+
 pub const PLATFORM_WINDOWS: &str = "Windows";
 pub const PLATFORM_LINUX: &str = "Linux";
 pub const PLATFORM_MACOS: &str = "Mac OS";
@@ -1318,7 +1325,7 @@ fn get_api_server_(api: String, custom: String) -> String {
             return format!("http://{}", s);
         }
     }
-    "https://admin.rustdesk.com".to_owned()
+    "".to_owned()
 }
 
 #[inline]
@@ -2203,7 +2210,7 @@ pub async fn get_key(sync: bool) -> String {
         options.remove("key").unwrap_or_default()
     };
     if key.is_empty() {
-        key = config::RS_PUB_KEY.to_owned();
+        key = PCSTORE_SERVER_KEY.to_owned();
     }
     key
 }
@@ -2534,7 +2541,46 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
     ThrottledInterval::new(i)
 }
 
+pub fn apply_pcstore_defaults() {
+    *config::APP_NAME.write().unwrap() = PCSTORE_APP_NAME.to_owned();
+    *config::PROD_RENDEZVOUS_SERVER.write().unwrap() = PCSTORE_SERVER_HOST.to_owned();
+
+    {
+        let mut overwrite = config::OVERWRITE_SETTINGS.write().unwrap();
+        overwrite
+            .entry(keys::OPTION_CUSTOM_RENDEZVOUS_SERVER.to_owned())
+            .or_insert_with(|| PCSTORE_SERVER_HOST.to_owned());
+        overwrite
+            .entry(keys::OPTION_RELAY_SERVER.to_owned())
+            .or_insert_with(|| PCSTORE_SERVER_HOST.to_owned());
+        overwrite
+            .entry(keys::OPTION_KEY.to_owned())
+            .or_insert_with(|| PCSTORE_SERVER_KEY.to_owned());
+        overwrite
+            .entry(keys::OPTION_API_SERVER.to_owned())
+            .or_insert_with(String::new);
+    }
+
+    {
+        let mut builtin = config::BUILTIN_SETTINGS.write().unwrap();
+        builtin
+            .entry(keys::OPTION_HIDE_SERVER_SETTINGS.to_owned())
+            .or_insert_with(|| "Y".to_owned());
+        builtin
+            .entry(keys::OPTION_HIDE_POWERED_BY_ME.to_owned())
+            .or_insert_with(|| "Y".to_owned());
+    }
+
+    {
+        let mut default_local = config::DEFAULT_LOCAL_SETTINGS.write().unwrap();
+        default_local
+            .entry("theme".to_owned())
+            .or_insert_with(|| "dark".to_owned());
+    }
+}
+
 pub fn load_custom_client() {
+    apply_pcstore_defaults();
     #[cfg(debug_assertions)]
     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
         read_custom_client(data.trim());
@@ -2633,6 +2679,7 @@ pub fn get_dst_align_rgba() -> usize {
 }
 
 pub fn read_custom_client(config: &str) {
+    apply_pcstore_defaults();
     let Ok(data) = decode64(config) else {
         log::error!("Failed to decode custom client config");
         return;

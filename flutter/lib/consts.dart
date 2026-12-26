@@ -6,6 +6,11 @@ import 'package:get/get.dart';
 
 export 'common/widgets/keyboard_shortcuts/shortcut_constants.dart';
 
+const String kBrandAppName = 'PC Store Remote';
+const String kBrandCompany = 'PC Store';
+const String kBrandSupportEmail = 'm_qandeel@pcstores.com.jo';
+const String kBrandSupportMailto = 'mailto:m_qandeel@pcstores.com.jo';
+
 const int kMaxVirtualDisplayCount = 4;
 const int kAllVirtualDisplay = -1;
 

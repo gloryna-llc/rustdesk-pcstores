@@ -145,18 +145,26 @@ class _PeerTabPageState extends State<PeerTabPage>
         physics: NeverScrollableScrollPhysics(),
         children: model.visibleEnabledOrderedIndexs.map((t) {
           final selected = model.currentTab == t;
+          final isDark = Theme.of(context).brightness == Brightness.dark;
+          final activeAccent =
+              isDark ? MyTheme.cyanGlow : const Color(0xFF0284C7);
           final color = selected
-              ? MyTheme.tabbar(context).selectedTextColor
-              : MyTheme.tabbar(context).unSelectedTextColor
-            ?..withOpacity(0.5);
+              ? activeAccent
+              : MyTheme.tabbar(context).unSelectedTextColor?.withOpacity(0.75);
           final hover = false.obs;
           final deco = BoxDecoration(
-              color: Theme.of(context).colorScheme.background,
-              borderRadius: BorderRadius.circular(6));
-          final decoBorder = BoxDecoration(
-              border: Border(
-            bottom: BorderSide(width: 2, color: color!),
-          ));
+              color: isDark
+                  ? const Color(0xFF17233C)
+                  : const Color(0xFFE6EEF8),
+              borderRadius: BorderRadius.circular(10));
+          final decoSelected = BoxDecoration(
+            color: activeAccent.withOpacity(isDark ? 0.16 : 0.12),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: activeAccent.withOpacity(isDark ? 0.45 : 0.35),
+              width: 1,
+            ),
+          );
           counter += 1;
           return ReorderableDragStartListener(
               key: ValueKey(t),
@@ -166,13 +174,15 @@ class _PeerTabPageState extends State<PeerTabPage>
                     message: model.tabTooltip(t),
                     onTriggered: isMobile ? mobileShowTabVisibilityMenu : null,
                     child: InkWell(
+                      borderRadius: BorderRadius.circular(10),
                       child: Container(
-                        decoration: (hover.value
-                            ? (selected ? decoBorder : deco)
-                            : (selected ? decoBorder : null)),
-                        child: Icon(model.tabIcon(t), color: color)
-                            .paddingSymmetric(horizontal: 4),
-                      ).paddingSymmetric(horizontal: 4),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 3),
+                        decoration: selected
+                            ? decoSelected
+                            : (hover.value ? deco : null),
+                        child: Icon(model.tabIcon(t), color: color, size: 19),
+                      ).paddingSymmetric(horizontal: 3),
                       onTap: isOptionFixed(kOptionPeerTabIndex)
                           ? null
                           : () async {

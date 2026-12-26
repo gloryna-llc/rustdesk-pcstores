@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 128" width="640" height="128">
+  <defs>
+    <linearGradient id="hBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#111A30"/>
+      <stop offset="100%" stop-color="#050811"/>
+    </linearGradient>
+    <linearGradient id="hAcc" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00F0FF"/>
+      <stop offset="100%" stop-color="#6366F1"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="112" height="112" rx="28" fill="url(#hBg)" stroke="url(#hAcc)" stroke-width="3"/>
+  <path d="M 35 70 L 35 44 C 35 37 40 32 47 32 L 81 32 C 86 32 90 35 92 39" fill="none" stroke="url(#hAcc)" stroke-width="8" stroke-linecap="round"/>
+  <path d="M 93 58 L 93 84 C 93 91 88 96 81 96 L 47 96 C 42 96 38 93 36 89" fill="none" stroke="url(#hAcc)" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="64" cy="64" r="9" fill="#0A1224" stroke="#00F0FF" stroke-width="3"/>
+  <circle cx="64" cy="64" r="3.5" fill="#FFFFFF"/>
+  <text x="142" y="66" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="42" font-weight="800" fill="#F8FAFC" letter-spacing="0.5">PC STORE</text>
+  <text x="144" y="102" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="22" font-weight="600" fill="#00E5FF" letter-spacing="4">REMOTE ACCESS</text>
+</svg>

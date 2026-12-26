@@ -280,8 +280,13 @@ pub fn translate_locale(name: String, locale: &str) -> String {
                 && name != "powered_by_me"
             {
                 let app_name = crate::get_app_name();
-                if !app_name.contains("RustDesk") {
-                    s = s.replace("RustDesk", &app_name);
+                let display_name = if app_name == crate::common::PCSTORE_APP_NAME {
+                    crate::common::PCSTORE_DISPLAY_NAME.to_owned()
+                } else {
+                    app_name
+                };
+                if !display_name.contains("RustDesk") {
+                    s = s.replace("RustDesk", &display_name);
                 } else {
                     // https://github.com/rustdesk/rustdesk-server-pro/issues/845
                     // If app_name contains "RustDesk" (e.g., "RustDesk-Admin"), we need to avoid
@@ -291,9 +296,9 @@ pub fn translate_locale(name: String, locale: &str) -> String {
                     // app_name only contains alphanumeric and hyphen.
                     const PLACEHOLDER: &str = "#A-P-P-N-A-M-E#";
                     if !s.contains(PLACEHOLDER) {
-                        s = s.replace(&app_name, PLACEHOLDER);
-                        s = s.replace("RustDesk", &app_name);
-                        s = s.replace(PLACEHOLDER, &app_name);
+                        s = s.replace(&display_name, PLACEHOLDER);
+                        s = s.replace("RustDesk", &display_name);
+                        s = s.replace(PLACEHOLDER, &display_name);
                     } else {
                         // It's very unlikely to reach here.
                         // Skip replacement to avoid incorrect result.

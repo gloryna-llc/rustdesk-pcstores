@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#111A30"/>
+      <stop offset="52%" stop-color="#090F1E"/>
+      <stop offset="100%" stop-color="#050811"/>
+    </linearGradient>
+    <radialGradient id="topGlow" cx="30%" cy="18%" r="68%">
+      <stop offset="0%" stop-color="#00E5FF" stop-opacity="0.22"/>
+      <stop offset="55%" stop-color="#6366F1" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rimGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00E5FF" stop-opacity="0.65"/>
+      <stop offset="45%" stop-color="#6366F1" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#1E293B" stop-opacity="0.8"/>
+    </linearGradient>
+    <linearGradient id="cyanIndigo" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00F0FF"/>
+      <stop offset="50%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#6366F1"/>
+    </linearGradient>
+    <linearGradient id="indigoCyan" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#818CF8"/>
+      <stop offset="55%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#00E5FF"/>
+    </linearGradient>
+    <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="38%" stop-color="#00F0FF"/>
+      <stop offset="100%" stop-color="#00E5FF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Obsidian Squircle Base -->
+  <rect x="24" y="24" width="464" height="464" rx="116" fill="url(#bgGrad)"/>
+  <rect x="24" y="24" width="464" height="464" rx="116" fill="url(#topGlow)"/>
+  <rect x="28" y="28" width="456" height="456" rx="112" fill="none" stroke="url(#rimGrad)" stroke-width="6"/>
+
+  <!-- Subtle Precision Tech Grid Ring -->
+  <circle cx="256" cy="256" r="168" fill="none" stroke="#38BDF8" stroke-opacity="0.14" stroke-width="2" stroke-dasharray="10 10"/>
+
+  <!-- Outer Upper-Left Display/Link Arc (Client Node) -->
+  <path d="M 136 276 L 136 172 C 136 144 158 124 186 124 L 324 124 C 344 124 360 134 369 150"
+        fill="none" stroke="url(#cyanIndigo)" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Outer Lower-Right Display/Link Arc (Host Node) -->
+  <path d="M 376 236 L 376 340 C 376 368 354 388 326 388 L 188 388 C 168 388 152 378 143 362"
+        fill="none" stroke="url(#indigoCyan)" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Inner Precision Bridge Signal Bars -->
+  <path d="M 196 256 L 234 256 M 278 256 L 316 256"
+        stroke="#E0F7FA" stroke-width="14" stroke-linecap="round" stroke-opacity="0.9"/>
+
+  <!-- Corner Endpoint Nodes -->
+  <circle cx="374" cy="166" r="18" fill="#00F0FF"/>
+  <circle cx="138" cy="346" r="18" fill="#818CF8"/>
+
+  <!-- Central Glowing Encrypted Link Core -->
+  <circle cx="256" cy="256" r="56" fill="url(#coreGlow)" opacity="0.55"/>
+  <circle cx="256" cy="256" r="30" fill="#0A1224" stroke="url(#cyanIndigo)" stroke-width="10"/>
+  <circle cx="256" cy="256" r="11" fill="#FFFFFF"/>
+</svg>

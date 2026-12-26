@@ -1,7 +1,7 @@
 [Desktop Entry]
-Name=RustDesk
-GenericName=Remote Desktop
-Comment=Remote Desktop
+Name=PC Store Remote
+GenericName=Remote Support
+Comment=PC Store Remote Desktop Support
 Exec=rustdesk %u
 Icon=rustdesk
 Terminal=false

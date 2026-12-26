@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/mobile/pages/server_page.dart';
 import 'package:flutter_hbb/mobile/pages/settings_page.dart';
 import 'package:flutter_hbb/web/settings_page.dart';
@@ -150,7 +152,17 @@ class HomePageState extends State<HomePage> {
         ],
       );
     }
-    return Text(bind.mainGetAppNameSync());
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SvgPicture.asset('assets/icon.svg', width: 26, height: 26),
+        const SizedBox(width: 9),
+        const Text(
+          kBrandAppName,
+          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17),
+        ),
+      ],
+    );
   }
 }
 

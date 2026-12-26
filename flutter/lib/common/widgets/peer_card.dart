@@ -96,9 +96,12 @@ class _PeerCardState extends State<_PeerCard>
 
   Widget _buildLandscape() {
     final peer = super.widget.peer;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final idleBorder =
+        isDark ? MyTheme.obsidianBorder : const Color(0xFFDCE4F0);
     var deco = Rx<BoxDecoration?>(
       BoxDecoration(
-        border: Border.all(color: Colors.transparent, width: _borderWidth),
+        border: Border.all(color: idleBorder, width: 1.2),
         borderRadius: BorderRadius.circular(
           peerCardUiType.value == PeerUiType.grid ? _cardRadius : _tileRadius,
         ),
@@ -113,11 +116,21 @@ class _PeerCardState extends State<_PeerCard>
           borderRadius: BorderRadius.circular(
             peerCardUiType.value == PeerUiType.grid ? _cardRadius : _tileRadius,
           ),
+          boxShadow: [
+            BoxShadow(
+              color: Theme.of(context)
+                  .colorScheme
+                  .primary
+                  .withOpacity(isDark ? 0.22 : 0.14),
+              blurRadius: 14,
+              spreadRadius: 0,
+            ),
+          ],
         );
       },
       onExit: (evt) {
         deco.value = BoxDecoration(
-          border: Border.all(color: Colors.transparent, width: _borderWidth),
+          border: Border.all(color: idleBorder, width: 1.2),
           borderRadius: BorderRadius.circular(
             peerCardUiType.value == PeerUiType.grid ? _cardRadius : _tileRadius,
           ),

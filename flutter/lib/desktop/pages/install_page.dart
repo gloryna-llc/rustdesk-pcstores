@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hbb/common.dart';
+import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/desktop/widgets/install_directory_confirmation.dart';
 import 'package:flutter_hbb/desktop/widgets/tabbar_widget.dart';
 import 'package:flutter_hbb/models/platform_model.dart';
@@ -216,15 +217,24 @@ class _InstallPageBodyState extends State<_InstallPageBody>
                   padding: EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: isDarkTheme
-                        ? Color.fromARGB(135, 87, 87, 90)
-                        : Colors.grey[100],
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Colors.grey),
+                        ? MyTheme.obsidianCard
+                        : const Color(0xFFF1F5FB),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: isDarkTheme
+                          ? MyTheme.obsidianBorder
+                          : const Color(0xFFDCE4F0),
+                    ),
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.info_outline_rounded, size: 32)
-                          .marginOnly(right: 16),
+                      Icon(
+                        Icons.verified_user_outlined,
+                        size: 30,
+                        color: isDarkTheme
+                            ? MyTheme.cyanGlow
+                            : const Color(0xFF0284C7),
+                      ).marginOnly(right: 16),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -232,15 +242,14 @@ class _InstallPageBodyState extends State<_InstallPageBody>
                               .marginOnly(bottom: em),
                           InkWell(
                             hoverColor: Colors.transparent,
-                            onTap: () => launchUrlString(
-                                'https://rustdesk.com/privacy.html'),
+                            onTap: () => launchUrlString(kBrandSupportMailto),
                             child: Tooltip(
-                              message: 'https://rustdesk.com/privacy.html',
+                              message: kBrandSupportEmail,
                               child: Row(children: [
-                                Icon(Icons.launch_outlined, size: 16)
+                                Icon(Icons.support_agent_rounded, size: 16)
                                     .marginOnly(right: 5),
                                 Text(
-                                  translate('End-user license agreement'),
+                                  '$kBrandCompany Support ($kBrandSupportEmail)',
                                   style: const TextStyle(
                                       decoration: TextDecoration.underline),
                                 )

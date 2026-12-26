@@ -1,7 +1,7 @@
 [Desktop Entry]
-Name=RustDesk
+Name=PC Store Remote
 NoDisplay=true
-MimeType=x-scheme-handler/rustdesk;
+MimeType=x-scheme-handler/pcstoreremote;
 TryExec=rustdesk
 Exec=rustdesk %u
 Icon=rustdesk
