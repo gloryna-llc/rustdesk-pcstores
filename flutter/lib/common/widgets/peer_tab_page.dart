@@ -177,11 +177,29 @@ class _PeerTabPageState extends State<PeerTabPage>
                       borderRadius: BorderRadius.circular(10),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 3),
+                            horizontal: 11, vertical: 4),
                         decoration: selected
                             ? decoSelected
                             : (hover.value ? deco : null),
-                        child: Icon(model.tabIcon(t), color: color, size: 19),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(model.tabIcon(t), color: color, size: 16),
+                            if (!isMobile) ...[
+                              const SizedBox(width: 6),
+                              Text(
+                                model.tabTooltip(t),
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: selected
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                  color: color,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
                       ).paddingSymmetric(horizontal: 3),
                       onTap: isOptionFixed(kOptionPeerTabIndex)
                           ? null

@@ -61,15 +61,407 @@ class _DesktopHomePageState extends State<DesktopHomePage>
   Widget build(BuildContext context) {
     super.build(context);
     final isIncomingOnly = bind.isIncomingOnly();
+    final isOutgoingOnly = bind.isOutgoingOnly();
+    if (isIncomingOnly) {
+      return _buildBlock(child: buildLeftPane(context));
+    }
     return _buildBlock(
+      child: ChangeNotifierProvider.value(
+        value: gFFI.serverModel,
         child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        buildLeftPane(context),
-        if (!isIncomingOnly) const VerticalDivider(width: 1),
-        if (!isIncomingOnly) Expanded(child: buildRightPane(context)),
-      ],
-    ));
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _buildNavRail(context),
+            const VerticalDivider(width: 1),
+            Expanded(
+              child: Container(
+                color: Theme.of(context).scaffoldBackgroundColor,
+                child: ConnectionPage(
+                  accessPassCard:
+                      isOutgoingOnly ? null : _buildAccessPassCard(context),
+                  helpBanner: _buildHelpBannerWidget(context),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNavRail(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accent = isDark ? MyTheme.cyanGlow : const Color(0xFF0284C7);
+    final muted = isDark ? const Color(0xFF64748B) : const Color(0xFF64748B);
+
+    Widget navBtn({
+      required IconData icon,
+      required String tooltip,
+      bool active = false,
+      VoidCallback? onTap,
+    }) {
+      final hover = false.obs;
+      return Tooltip(
+        message: tooltip,
+        waitDuration: const Duration(milliseconds: 250),
+        child: Obx(
+          () => InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onHover: (v) => hover.value = v,
+            onTap: onTap,
+            child: Container(
+              width: 44,
+              height: 44,
+              margin: const EdgeInsets.symmetric(vertical: 4),
+              decoration: BoxDecoration(
+                color: active
+                    ? accent.withOpacity(isDark ? 0.18 : 0.14)
+                    : (hover.value
+                        ? (isDark
+                            ? const Color(0xFF17233C)
+                            : const Color(0xFFE2EBF7))
+                        : Colors.transparent),
+                borderRadius: BorderRadius.circular(14),
+                border: active
+                    ? Border.all(color: accent.withOpacity(0.45), width: 1)
+                    : null,
+              ),
+              child: Icon(
+                icon,
+                size: 21,
+                color: active || hover.value ? accent : muted,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      width: 68,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: isDark
+              ? [const Color(0xFF0A101F), const Color(0xFF070B14)]
+              : [const Color(0xFFEDF2F9), const Color(0xFFE6EEF8)],
+        ),
+      ),
+      child: Column(
+        children: [
+          const SizedBox(height: 16),
+          Tooltip(
+            message: kBrandAppName,
+            child: Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                boxShadow: [
+                  BoxShadow(
+                    color: accent.withOpacity(isDark ? 0.28 : 0.16),
+                    blurRadius: 12,
+                  ),
+                ],
+              ),
+              child: SvgPicture.asset('assets/icon.svg', width: 40, height: 40),
+            ),
+          ),
+          const SizedBox(height: 20),
+          navBtn(
+            icon: Icons.dashboard_rounded,
+            tooltip: kBrandAppName,
+            active: true,
+            onTap: () {},
+          ),
+          if (!bind.isDisableSettings())
+            navBtn(
+              icon: Icons.shield_outlined,
+              tooltip: translate('Security'),
+              onTap: () =>
+                  DesktopSettingPage.switch2page(SettingsTabKey.safety),
+            ),
+          if (!bind.isDisableSettings())
+            navBtn(
+              icon: Icons.tune_rounded,
+              tooltip: translate('Settings'),
+              onTap: DesktopTabPage.onAddSetting,
+            ),
+          navBtn(
+            icon: Icons.support_agent_rounded,
+            tooltip: 'PC Store Support ($kBrandSupportEmail)',
+            onTap: () async {
+              final uri = Uri.parse(kBrandSupportMailto);
+              if (await canLaunchUrl(uri)) {
+                await launchUrl(uri);
+              } else {
+                Clipboard.setData(
+                    const ClipboardData(text: kBrandSupportEmail));
+                showToast(translate('Copied'));
+              }
+            },
+          ),
+          const Spacer(),
+          navBtn(
+            icon: isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+            tooltip: isDark ? translate('Light') : translate('Dark'),
+            onTap: () {
+              MyTheme.changeDarkMode(isDark ? ThemeMode.light : ThemeMode.dark);
+            },
+          ),
+          const SizedBox(height: 14),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHelpBannerWidget(BuildContext context) {
+    return FutureBuilder<Widget>(
+      future:
+          Future.value(Obx(() => buildHelpCards(stateGlobal.updateUrl.value))),
+      builder: (_, data) {
+        if (data.hasData) {
+          return data.data!;
+        }
+        return const Offstage();
+      },
+    );
+  }
+
+  Widget _buildAccessPassCard(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accent = isDark ? MyTheme.cyanGlow : const Color(0xFF0284C7);
+    final indigo = isDark ? MyTheme.indigoPulse : const Color(0xFF4F46E5);
+    final muted = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
+
+    return Consumer<ServerModel>(
+      builder: (context, model, child) {
+        final showOneTime = model.approveMode != 'click' &&
+            model.verificationMethod != kUsePermanentPassword;
+        final refreshHover = false.obs;
+        final editHover = false.obs;
+        return Container(
+          padding: const EdgeInsets.fromLTRB(18, 16, 16, 15),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: isDark
+                  ? [const Color(0xFF121D35), const Color(0xFF0B1325)]
+                  : [Colors.white, const Color(0xFFF6F9FE)],
+            ),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: isDark
+                  ? accent.withOpacity(0.28)
+                  : const Color(0xFFDCE4F0),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: isDark
+                    ? Colors.black.withOpacity(0.28)
+                    : const Color(0xFF0F172A).withOpacity(0.05),
+                blurRadius: 16,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 7,
+                        height: 7,
+                        decoration: BoxDecoration(
+                          color: accent,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: accent.withOpacity(0.6),
+                              blurRadius: 6,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        'THIS WORKSTATION',
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1.3,
+                          color: muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                  InkWell(
+                    borderRadius: BorderRadius.circular(8),
+                    onTap: () {
+                      Clipboard.setData(
+                          ClipboardData(text: model.serverId.text));
+                      showToast(translate("Copied"));
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 9, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: accent.withOpacity(0.13),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.copy_rounded, size: 12, color: accent),
+                          const SizedBox(width: 4),
+                          Text(
+                            translate("Copy"),
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: accent,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              GestureDetector(
+                onDoubleTap: () {
+                  Clipboard.setData(ClipboardData(text: model.serverId.text));
+                  showToast(translate("Copied"));
+                },
+                child: TextFormField(
+                  controller: model.serverId,
+                  readOnly: true,
+                  decoration: const InputDecoration(
+                    filled: false,
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    isDense: true,
+                    contentPadding: EdgeInsets.symmetric(vertical: 2),
+                  ),
+                  style: TextStyle(
+                    fontSize: 25,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1.5,
+                    color: isDark ? Colors.white : const Color(0xFF0F172A),
+                  ),
+                ).workaroundFreezeLinuxMint(),
+              ),
+              const SizedBox(height: 10),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? const Color(0xFF080E1C)
+                      : const Color(0xFFF1F5FB),
+                  borderRadius: BorderRadius.circular(11),
+                  border: Border.all(
+                    color: isDark
+                        ? MyTheme.obsidianBorder
+                        : const Color(0xFFDCE4F0),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.key_rounded, size: 14, color: indigo),
+                    const SizedBox(width: 7),
+                    Expanded(
+                      child: GestureDetector(
+                        onDoubleTap: () {
+                          if (showOneTime) {
+                            Clipboard.setData(
+                                ClipboardData(text: model.serverPasswd.text));
+                            showToast(translate("Copied"));
+                          }
+                        },
+                        child: TextFormField(
+                          controller: model.serverPasswd,
+                          readOnly: true,
+                          decoration: const InputDecoration(
+                            filled: false,
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            isDense: true,
+                            contentPadding: EdgeInsets.symmetric(vertical: 2),
+                          ),
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 0.8,
+                            color: isDark
+                                ? const Color(0xFFE2E8F0)
+                                : const Color(0xFF1E293B),
+                          ),
+                        ).workaroundFreezeLinuxMint(),
+                      ),
+                    ),
+                    if (showOneTime)
+                      InkWell(
+                        borderRadius: BorderRadius.circular(6),
+                        onTap: () {
+                          Clipboard.setData(
+                              ClipboardData(text: model.serverPasswd.text));
+                          showToast(translate("Copied"));
+                        },
+                        child: Tooltip(
+                          message: translate('Copy'),
+                          child: Icon(Icons.content_copy_rounded,
+                              size: 15, color: muted),
+                        ),
+                      ).marginOnly(right: 8),
+                    if (showOneTime)
+                      AnimatedRotationWidget(
+                        onPressed: () => bind.mainUpdateTemporaryPassword(),
+                        child: Tooltip(
+                          message: translate('Refresh Password'),
+                          child: Obx(() => RotatedBox(
+                              quarterTurns: 2,
+                              child: Icon(
+                                Icons.refresh_rounded,
+                                color: refreshHover.value ? accent : muted,
+                                size: 17,
+                              ))),
+                        ),
+                        onHover: (v) => refreshHover.value = v,
+                      ).marginOnly(right: 6),
+                    if (!bind.isDisableSettings())
+                      InkWell(
+                        borderRadius: BorderRadius.circular(6),
+                        onTap: () => DesktopSettingPage.switch2page(
+                            SettingsTabKey.safety),
+                        onHover: (v) => editHover.value = v,
+                        child: Tooltip(
+                          message: translate('Change Password'),
+                          child: Obx(() => Icon(
+                                Icons.edit_outlined,
+                                size: 16,
+                                color: editHover.value ? accent : muted,
+                              )),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   Widget _buildBlock({required Widget child}) {
