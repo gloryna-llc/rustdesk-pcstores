@@ -1,12 +1,12 @@
-name: PC Store Remote Release Build
+name: PC Store Remote Windows Build
 
 on:
   workflow_dispatch:
     inputs:
       release-tag:
-        description: 'Release tag name (e.g. v1.0.0-pcstore or nightly)'
+        description: 'Release tag name (e.g. v1.0.1)'
         required: true
-        default: 'v1.0.0-pcstore'
+        default: 'v1.0.1'
   push:
     tags:
       - 'v*'
@@ -14,73 +14,334 @@ on:
 permissions:
   contents: write
 
+env:
+  RUST_VERSION: "1.75"
+  FLUTTER_VERSION: "3.24.5"
+  BRIDGE_FLUTTER_VERSION: "3.22.3"
+  CARGO_EXPAND_VERSION: "1.0.95"
+  FLUTTER_RUST_BRIDGE_VERSION: "1.80.1"
+  LLVM_VERSION: "15.0.6"
+  VCPKG_COMMIT_ID: "9e593bb18ea69cc5095e012465dcd675a822ed0d"
+  VERSION: "1.5.5"
+  APP_NAME: "PCStoreRemote"
+  MANUFACTURER: "PC Store"
+
 jobs:
-  build-pcstore-remote:
-    uses: ./.github/workflows/flutter-build.yml
-    secrets: inherit
+  generate-bridge-x64:
+    name: Generate Bridge (x64)
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+          submodules: recursive
+
+      - name: Restore generated bridge cache
+        id: bridge-output-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            src/bridge_generated.rs
+            src/bridge_generated.io.rs
+            flutter/lib/generated_bridge.dart
+            flutter/lib/generated_bridge.freezed.dart
+            flutter/macos/Runner/bridge_generated.h
+            flutter/ios/Runner/bridge_generated.h
+          key: pcstore-bridge-out-${{ env.BRIDGE_FLUTTER_VERSION }}-${{ hashFiles('src/flutter_ffi.rs', 'Cargo.lock', 'flutter/pubspec.lock') }}
+
+      - name: Install prerequisites
+        if: steps.bridge-output-cache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y \
+            ca-certificates clang cmake curl gcc git g++ \
+            libclang-dev libgtk-3-dev llvm-dev nasm ninja-build pkg-config wget
+
+      - name: Install Rust toolchain
+        if: steps.bridge-output-cache.outputs.cache-hit != 'true'
+        uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # v1
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+          targets: x86_64-unknown-linux-gnu
+          components: "rustfmt"
+
+      - name: Install Flutter
+        if: steps.bridge-output-cache.outputs.cache-hit != 'true'
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          channel: "stable"
+          flutter-version: ${{ env.BRIDGE_FLUTTER_VERSION }}
+          cache: true
+
+      - name: Install flutter_rust_bridge_codegen and generate
+        if: steps.bridge-output-cache.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          cargo install cargo-expand --version ${{ env.CARGO_EXPAND_VERSION }} --locked
+          cargo install flutter_rust_bridge_codegen --version ${{ env.FLUTTER_RUST_BRIDGE_VERSION }} --features "uuid" --locked
+          sed -i -e 's/extended_text: 14.0.0/extended_text: 13.0.0/g' flutter/pubspec.yaml
+          git apply .github/patches/flutter_3.22_bridge_pubspec.lock.diff
+          pushd flutter && flutter pub get --enforce-lockfile && popd
+          ~/.cargo/bin/flutter_rust_bridge_codegen \
+            --rust-input ./src/flutter_ffi.rs \
+            --dart-output ./flutter/lib/generated_bridge.dart \
+            --c-output ./flutter/macos/Runner/bridge_generated.h
+          cp ./flutter/macos/Runner/bridge_generated.h ./flutter/ios/Runner/bridge_generated.h
+
+      - name: Upload bridge artifact
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: bridge-artifact
+          path: |
+            ./src/bridge_generated.rs
+            ./src/bridge_generated.io.rs
+            ./flutter/lib/generated_bridge.dart
+            ./flutter/lib/generated_bridge.freezed.dart
+            ./flutter/macos/Runner/bridge_generated.h
+            ./flutter/ios/Runner/bridge_generated.h
+
+  build-topmost-x64:
+    name: Build TopMost Window (x64)
+    uses: ./.github/workflows/third-party-RustDeskTempTopMostWindow.yml
     with:
       upload-artifact: true
-      upload-tag: ${{ github.event_name == 'workflow_dispatch' && inputs.release-tag || github.ref_name }}
-      publish-update-metadata: false
+      target: windows-2022
+      configuration: Release
+      platform: x64
+      target_version: Windows10
 
-  rename-release-assets:
-    needs: [build-pcstore-remote]
-    if: always()
-    runs-on: ubuntu-22.04
+  build-windows-x64:
+    name: Build PC Store Remote (Windows x64)
+    needs: [generate-bridge-x64, build-topmost-x64]
+    runs-on: windows-2022
     permissions:
       contents: write
     env:
-      GH_TOKEN: ${{ github.token }}
-      TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.release-tag || github.ref_name }}
+      TAG_NAME: ${{ github.event_name == 'workflow_dispatch' && inputs.release-tag || github.ref_name }}
+      MSI_PLATFORM: x64
     steps:
-      - name: Rename release binaries to PCStoreRemote filenames
+      - name: Checkout source code
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+          submodules: recursive
+
+      - name: Restore bridge files
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: bridge-artifact
+          path: ./
+
+      - name: Install LLVM and Clang
+        uses: KyleMayes/install-llvm-action@ebc0426251bc40c7cd31162802432c68818ab8f0 # v2.0.9
+        with:
+          version: ${{ env.LLVM_VERSION }}
+
+      - name: Ensure unzip is available
+        shell: bash
         run: |
-          set -euo pipefail
-          mkdir -p raw renamed
-          if ! gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Release $TAG not found; skipping asset rename."
-            exit 0
+          if ! command -v unzip >/dev/null; then
+            choco install unzip --yes --no-progress
+            echo "C:/ProgramData/chocolatey/bin" >> "$GITHUB_PATH"
           fi
 
-          gh release download "$TAG" -D raw || true
+      - name: Install Flutter
+        id: flutter
+        uses: subosito/flutter-action@2783a3f08e1baf891508463f8c6653c258246225 # v2.12.0
+        with:
+          channel: "stable"
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          architecture: x64
+          cache: true
 
-          map_file() {
-            local pattern="$1"
-            local target="$2"
-            local match
-            match=$(find raw -maxdepth 1 -type f -name "$pattern" | head -n 1 || true)
-            if [[ -n "$match" ]]; then
-              cp "$match" "renamed/$target"
-              echo "Mapped $(basename "$match") -> $target"
-            fi
+      - name: Replace engine with custom Windows x64 Flutter engine
+        shell: pwsh
+        run: |
+          flutter precache --windows
+          Invoke-WebRequest -Uri https://github.com/rustdesk/engine/releases/download/main/windows-x64-release.zip -OutFile windows-x64-release.zip
+          if ((Get-FileHash windows-x64-release.zip -Algorithm SHA256).Hash -ne 'ec8cabf36ee4ff24c8d98de25b00e70781eb03876265aee84d0fe554a110036e') { throw 'windows-x64-release.zip: SHA-256 mismatch' }
+          Expand-Archive -Force -Path windows-x64-release.zip -DestinationPath windows-x64-release
+          $flutterRoot = "${{ steps.flutter.outputs['CACHE-PATH'] }}"
+          if (-not $flutterRoot -or -not (Test-Path $flutterRoot)) {
+            $flutterRoot = Split-Path (Split-Path (Get-Command flutter).Source)
+          }
+          $engineDir = Join-Path $flutterRoot "bin\cache\artifacts\engine\windows-x64-release"
+          Move-Item -Force windows-x64-release\* "$engineDir\"
+
+      - name: Patch Flutter dropdown filter
+        shell: bash
+        run: |
+          FLUTTER_DIR="$(dirname "$(dirname "$(which flutter)")")"
+          cp .github/patches/flutter_3.24.4_dropdown_menu_enableFilter.diff "$FLUTTER_DIR"
+          cd "$FLUTTER_DIR"
+          if git apply --check flutter_3.24.4_dropdown_menu_enableFilter.diff 2>/dev/null; then
+            git apply flutter_3.24.4_dropdown_menu_enableFilter.diff
+          else
+            echo "Flutter dropdown patch already applied."
+          fi
+
+      - name: Get Flutter packages
+        working-directory: flutter
+        run: flutter pub get --enforce-lockfile
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # v1
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+          targets: x86_64-pc-windows-msvc
+          components: "rustfmt"
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32 # v2
+        with:
+          prefix-key: pcstore-win-x64
+          save-if: true
+
+      - name: Setup vcpkg
+        uses: lukka/run-vcpkg@b1a0dd252f06b9e25b3c022a9a03bd7a427fb6a2 # v11
+        with:
+          vcpkgDirectory: C:\vcpkg
+          vcpkgGitCommitId: ${{ env.VCPKG_COMMIT_ID }}
+          doNotCache: false
+
+      - name: Restore vcpkg binary cache
+        id: vcpkg-cache
+        uses: ./.github/actions/vcpkg-cache-restore
+        with:
+          name: x86_64-pc-windows-msvc
+
+      - name: Install vcpkg dependencies
+        shell: bash
+        env:
+          VCPKG_BINARY_SOURCES: ${{ steps.vcpkg-cache.outputs.binary-sources || 'clear' }}
+          VCPKG_DEFAULT_HOST_TRIPLET: x64-windows-static
+        run: |
+          if ! $VCPKG_ROOT/vcpkg install --triplet x64-windows-static --x-install-root="$VCPKG_ROOT/installed"; then
+            find "${VCPKG_ROOT}/" -name "*.log" | while read -r f; do
+              echo "$f:"
+              echo "======"
+              cat "$f"
+              echo "======"
+            done
+            exit 1
+          fi
+
+      - name: Save vcpkg binary cache
+        uses: ./.github/actions/vcpkg-cache-save
+        with:
+          name: x86_64-pc-windows-msvc
+
+      - name: Build PC Store Remote (Windows x64)
+        shell: pwsh
+        run: |
+          python3 .\build.py --portable --flutter --skip-portable-pack --hwcodec --vram
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Move-Item ./flutter/build/windows/x64/runner/Release ./rustdesk
+
+          if (-not (Test-Path ".\rustdesk\PCStoreRemote.exe")) {
+            throw "Expected .\rustdesk\PCStoreRemote.exe was not produced by Flutter build!"
           }
 
-          # Windows
-          map_file 'rustdesk-*-x86_64.exe'          'PCStoreRemote-Setup-x64.exe'
-          map_file 'rustdesk-*-x86_64.msi'          'PCStoreRemote-x64.msi'
-          map_file 'rustdesk-*-aarch64.exe'         'PCStoreRemote-ARM64.exe'
-          map_file 'rustdesk-*-aarch64.msi'         'PCStoreRemote-ARM64.msi'
+          # Virtual display driver
+          Invoke-WebRequest -Uri https://github.com/rustdesk-org/rdev/releases/download/usbmmidd_v2/usbmmidd_v2.zip -OutFile usbmmidd_v2.zip
+          if ((Get-FileHash usbmmidd_v2.zip -Algorithm SHA256).Hash -ne '629b51e9944762bae73948171c65d09a79595cf4c771a82ebc003fbba5b24f51') { throw 'usbmmidd_v2.zip: SHA-256 mismatch' }
+          Expand-Archive usbmmidd_v2.zip -DestinationPath .
+          Remove-Item -Path usbmmidd_v2\Win32 -Recurse
+          Remove-Item -Path "usbmmidd_v2\deviceinstaller64.exe", "usbmmidd_v2\deviceinstaller.exe", "usbmmidd_v2\usbmmidd.bat"
+          Move-Item -Force .\usbmmidd_v2 ./rustdesk
 
-          # Android
-          map_file 'rustdesk-*-aarch64.apk'         'PCStoreRemote-Android.apk'
-          map_file 'rustdesk-*-armv7.apk'           'PCStoreRemote-Android-armv7.apk'
-          map_file 'rustdesk-*-x86_64.apk'          'PCStoreRemote-Android-x86_64.apk'
+          # Remote printer driver
+          try {
+            $baseUrl = 'https://github.com/rustdesk/hbb_common/releases/download/driver'
+            Invoke-WebRequest -Uri "$baseUrl/rustdesk_printer_driver_v4-1.4.zip" -OutFile rustdesk_printer_driver_v4-1.4.zip
+            Invoke-WebRequest -Uri "$baseUrl/printer_driver_adapter.zip" -OutFile printer_driver_adapter.zip
+            $sumDriver = (Get-FileHash -Path rustdesk_printer_driver_v4-1.4.zip -Algorithm SHA256).Hash
+            $sumAdapter = (Get-FileHash -Path printer_driver_adapter.zip -Algorithm SHA256).Hash
+            if ($sumDriver -eq 'c4cf4d3b48c4d9079b243edc43bb1db03b076282bc259c9f49883e9db20fa8b5' -and $sumAdapter -eq 'e90e5d52c8807b4c6293c78a52479338715e0bf396b1b34802777b8c452e6781') {
+              Expand-Archive rustdesk_printer_driver_v4-1.4.zip -DestinationPath .
+              New-Item -ItemType Directory -Force -Path ./rustdesk/drivers | Out-Null
+              Move-Item -Force .\rustdesk_printer_driver_v4-1.4 ./rustdesk/drivers/RustDeskPrinterDriver
+              Expand-Archive printer_driver_adapter.zip -DestinationPath .
+              Move-Item -Force .\printer_driver_adapter.dll ./rustdesk/printer_driver_adapter.dll
+            } else {
+              Write-Output "::error::Printer driver SHA-256 mismatch"
+              exit 1
+            }
+          } catch {
+            Write-Host "Ignore printer driver download error: $_"
+          }
 
-          # macOS
-          map_file 'rustdesk-*-aarch64.dmg'         'PCStoreRemote-macOS-arm64.dmg'
-          map_file 'rustdesk-*-x86_64.dmg'          'PCStoreRemote-macOS-x64.dmg'
-
-          # Linux
-          map_file 'rustdesk-*-x86_64.deb'          'PCStoreRemote-Linux-x64.deb'
-          map_file 'rustdesk-*-x86_64.AppImage'     'PCStoreRemote-Linux-x64.AppImage'
-          map_file 'rustdesk-*-x86_64.pkg.tar.zst'  'PCStoreRemote-Linux-x64.pkg.tar.zst'
-          map_file 'rustdesk-*-x86_64.rpm'          'PCStoreRemote-Linux-x64.rpm'
-
-          if ls renamed/* >/dev/null 2>&1; then
-            gh release upload "$TAG" renamed/* --clobber
+      - name: Copy Runner.res if present
+        continue-on-error: true
+        shell: bash
+        run: |
+          runner_res=$(find . -name "Runner.res" | head -n 1 || true)
+          if [ -n "$runner_res" ]; then
+            cp "$runner_res" ./libs/portable/Runner.res
           fi
 
-          # Remove upstream rustdesk-* and sbom filenames from the release
-          for old in $(gh release view "$TAG" --json assets --jq '.assets[].name' | grep -E '^(rustdesk-.*|rustdesk\.sbom\.json)$' || true); do
-            gh release delete-asset "$TAG" "$old" --yes || true
-          done
+      - name: Download TopMostWindow DLL
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: topmostwindow-artifacts-x64
+          path: ./rustdesk
+
+      - name: Verify PCStoreRemote.exe runs
+        shell: pwsh
+        run: |
+          $reportedVersion = (& ".\rustdesk\PCStoreRemote.exe" --version | Out-String).Trim()
+          if ($LASTEXITCODE -ne 0) {
+            throw "PCStoreRemote.exe --version exited with $LASTEXITCODE"
+          }
+          Write-Host "Verified PCStoreRemote.exe version: $reportedVersion"
+
+      - name: Build self-extracting EXE installer
+        shell: bash
+        run: |
+          sed -i '/dpiAware/d' res/manifest.xml
+          pushd ./libs/portable
+          pip3 install --only-binary=:all: --require-hashes -r ../../.github/requirements/portable-pack.txt
+          python3 ./generate.py -f ../../rustdesk/ -o . -e ../../rustdesk/PCStoreRemote.exe
+          popd
+          mkdir -p ./ReleaseOutput
+          mv ./target/release/rustdesk-portable-packer.exe ./ReleaseOutput/PCStoreRemote-Setup-x64.exe
+
+      - name: Add MSBuild to PATH
+        uses: microsoft/setup-msbuild@6fb02220983dee41ce7ae257b6f4d8f9bf5ed4ce # v2
+        with:
+          msbuild-architecture: x86
+
+      - name: Build MSI custom actions
+        working-directory: res/msi
+        run: |
+          nuget restore msi.sln
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          msbuild CustomActions/CustomActions.vcxproj -p:Configuration=Release -p:Platform=$env:MSI_PLATFORM /p:TargetVersion=Windows10
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Build MSI installer
+        shell: pwsh
+        run: |
+          pushd ./res/msi
+          python preprocess.py --arp -d ../../rustdesk --app-name "${{ env.APP_NAME }}" --manufacturer "${{ env.MANUFACTURER }}"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          msbuild Package/Package.wixproj -p:BuildProjectReferences=false -p:Configuration=Release -p:Platform=$env:MSI_PLATFORM /p:TargetVersion=Windows10
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $msi = Get-ChildItem ./Package/bin/*/Release/en-us/Package.msi | Select-Object -First 1
+          Move-Item $msi.FullName ../../ReleaseOutput/PCStoreRemote-x64.msi
+          popd
+          Get-FileHash ./ReleaseOutput/PCStoreRemote-Setup-x64.exe, ./ReleaseOutput/PCStoreRemote-x64.msi -Algorithm SHA256
+
+      - name: Publish Windows Release
+        uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844 # v1
+        with:
+          tag_name: ${{ env.TAG_NAME }}
+          name: "PC Store Remote ${{ env.TAG_NAME }}"
+          prerelease: false
+          make_latest: true
+          files: |
+            ReleaseOutput/PCStoreRemote-Setup-x64.exe
+            ReleaseOutput/PCStoreRemote-x64.msi

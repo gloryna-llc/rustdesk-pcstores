@@ -275,10 +275,10 @@ webrtc-sctp = { git = "https://github.com/rustdesk-org/webrtc", rev = "2ebecbb46
 fsevent = { git = "https://github.com/rustdesk-org/fsevent-rust", rev = "c491027a537da2b968aaaebf670ae533a4230c40" }
 
 [package.metadata.winres]
-LegalCopyright = "Copyright © 2026 Purslane Tech Pte. Ltd. All rights reserved."
-ProductName = "RustDesk"
-FileDescription = "RustDesk Remote Desktop"
-OriginalFilename = "rustdesk.exe"
+LegalCopyright = "Copyright © 2026 PC Store. All rights reserved."
+ProductName = "PC Store Remote"
+FileDescription = "PC Store Remote Desktop"
+OriginalFilename = "PCStoreRemote.exe"
 
 [target.'cfg(target_os="windows")'.build-dependencies]
 winres = "0.1"
