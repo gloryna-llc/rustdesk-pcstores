@@ -146,22 +146,25 @@ class _PeerTabPageState extends State<PeerTabPage>
         children: model.visibleEnabledOrderedIndexs.map((t) {
           final selected = model.currentTab == t;
           final isDark = Theme.of(context).brightness == Brightness.dark;
-          final activeAccent =
-              isDark ? MyTheme.cyanGlow : const Color(0xFF0284C7);
-          final color = selected
-              ? activeAccent
-              : MyTheme.tabbar(context).unSelectedTextColor?.withOpacity(0.75);
+          final activeBg =
+              isDark ? const Color(0xFF27272A) : const Color(0xFFE2E8F0);
+          final activeFg =
+              isDark ? const Color(0xFFF4F4F5) : const Color(0xFF0F172A);
+          final mutedFg =
+              isDark ? const Color(0xFFA1A1AA) : const Color(0xFF64748B);
           final hover = false.obs;
           final deco = BoxDecoration(
               color: isDark
-                  ? const Color(0xFF17233C)
-                  : const Color(0xFFE6EEF8),
-              borderRadius: BorderRadius.circular(10));
+                  ? const Color(0xFF1F1F23)
+                  : const Color(0xFFF1F5F9),
+              borderRadius: BorderRadius.circular(8));
           final decoSelected = BoxDecoration(
-            color: activeAccent.withOpacity(isDark ? 0.16 : 0.12),
-            borderRadius: BorderRadius.circular(10),
+            color: activeBg,
+            borderRadius: BorderRadius.circular(8),
             border: Border.all(
-              color: activeAccent.withOpacity(isDark ? 0.45 : 0.35),
+              color: isDark
+                  ? const Color(0xFF3F3F46)
+                  : const Color(0xFFCBD5E1),
               width: 1,
             ),
           );
@@ -169,48 +172,52 @@ class _PeerTabPageState extends State<PeerTabPage>
           return ReorderableDragStartListener(
               key: ValueKey(t),
               index: counter,
-              child: Obx(() => Tooltip(
-                    preferBelow: false,
-                    message: model.tabTooltip(t),
-                    onTriggered: isMobile ? mobileShowTabVisibilityMenu : null,
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(10),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 11, vertical: 4),
-                        decoration: selected
-                            ? decoSelected
-                            : (hover.value ? deco : null),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(model.tabIcon(t), color: color, size: 16),
-                            if (!isMobile) ...[
-                              const SizedBox(width: 6),
-                              Text(
-                                model.tabTooltip(t),
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: selected
-                                      ? FontWeight.w700
-                                      : FontWeight.w500,
-                                  color: color,
-                                ),
+              child: Obx(() {
+                // Always read hover.value so GetX Obx never throws when selected == true.
+                final isHovered = hover.value;
+                final fg = selected || isHovered ? activeFg : mutedFg;
+                return Tooltip(
+                  preferBelow: false,
+                  message: model.tabTooltip(t),
+                  onTriggered: isMobile ? mobileShowTabVisibilityMenu : null,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(8),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 4),
+                      decoration:
+                          selected ? decoSelected : (isHovered ? deco : null),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(model.tabIcon(t), color: fg, size: 15),
+                          if (!isMobile) ...[
+                            const SizedBox(width: 6),
+                            Text(
+                              model.tabTooltip(t),
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: selected
+                                    ? FontWeight.w600
+                                    : FontWeight.w500,
+                                color: fg,
                               ),
-                            ],
+                            ),
                           ],
-                        ),
-                      ).paddingSymmetric(horizontal: 3),
-                      onTap: isOptionFixed(kOptionPeerTabIndex)
-                          ? null
-                          : () async {
-                              await handleTabSelection(t);
-                              await bind.setLocalFlutterOption(
-                                  k: kOptionPeerTabIndex, v: t.toString());
-                            },
-                      onHover: (value) => hover.value = value,
-                    ),
-                  )));
+                        ],
+                      ),
+                    ).paddingSymmetric(horizontal: 3),
+                    onTap: isOptionFixed(kOptionPeerTabIndex)
+                        ? null
+                        : () async {
+                            await handleTabSelection(t);
+                            await bind.setLocalFlutterOption(
+                                k: kOptionPeerTabIndex, v: t.toString());
+                          },
+                    onHover: (value) => hover.value = value,
+                  ),
+                );
+              }));
         }).toList());
   }
 

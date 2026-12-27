@@ -91,8 +91,14 @@ class _DesktopHomePageState extends State<DesktopHomePage>
 
   Widget _buildNavRail(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final accent = isDark ? MyTheme.cyanGlow : const Color(0xFF0284C7);
-    final muted = isDark ? const Color(0xFF64748B) : const Color(0xFF64748B);
+    final activeBg =
+        isDark ? const Color(0xFF27272A) : const Color(0xFFE2E8F0);
+    final hoverBg =
+        isDark ? const Color(0xFF202024) : const Color(0xFFEDF2F7);
+    final activeIcon =
+        isDark ? const Color(0xFFF4F4F5) : const Color(0xFF0F172A);
+    final mutedIcon =
+        isDark ? const Color(0xFFA1A1AA) : const Color(0xFF64748B);
 
     Widget navBtn({
       required IconData icon,
@@ -104,73 +110,54 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       return Tooltip(
         message: tooltip,
         waitDuration: const Duration(milliseconds: 250),
-        child: Obx(
-          () => InkWell(
-            borderRadius: BorderRadius.circular(14),
+        child: Obx(() {
+          // Always read hover.value so GetX Obx never throws when active == true.
+          final isHovered = hover.value;
+          return InkWell(
+            borderRadius: BorderRadius.circular(10),
             onHover: (v) => hover.value = v,
             onTap: onTap,
             child: Container(
-              width: 44,
-              height: 44,
+              width: 40,
+              height: 40,
               margin: const EdgeInsets.symmetric(vertical: 4),
               decoration: BoxDecoration(
                 color: active
-                    ? accent.withOpacity(isDark ? 0.18 : 0.14)
-                    : (hover.value
-                        ? (isDark
-                            ? const Color(0xFF17233C)
-                            : const Color(0xFFE2EBF7))
-                        : Colors.transparent),
-                borderRadius: BorderRadius.circular(14),
+                    ? activeBg
+                    : (isHovered ? hoverBg : Colors.transparent),
+                borderRadius: BorderRadius.circular(10),
                 border: active
-                    ? Border.all(color: accent.withOpacity(0.45), width: 1)
+                    ? Border.all(
+                        color: isDark
+                            ? const Color(0xFF3F3F46)
+                            : const Color(0xFFCBD5E1),
+                        width: 1)
                     : null,
               ),
               child: Icon(
                 icon,
-                size: 21,
-                color: active || hover.value ? accent : muted,
+                size: 20,
+                color: active || isHovered ? activeIcon : mutedIcon,
               ),
             ),
-          ),
-        ),
+          );
+        }),
       );
     }
 
     return Container(
-      width: 68,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: isDark
-              ? [const Color(0xFF0A101F), const Color(0xFF070B14)]
-              : [const Color(0xFFEDF2F9), const Color(0xFFE6EEF8)],
-        ),
-      ),
+      width: 64,
+      color: isDark ? const Color(0xFF161619) : const Color(0xFFF1F5F9),
       child: Column(
         children: [
           const SizedBox(height: 16),
           Tooltip(
             message: kBrandAppName,
-            child: Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: accent.withOpacity(isDark ? 0.28 : 0.16),
-                    blurRadius: 12,
-                  ),
-                ],
-              ),
-              child: SvgPicture.asset('assets/icon.svg', width: 40, height: 40),
-            ),
+            child: SvgPicture.asset('assets/icon.svg', width: 34, height: 34),
           ),
           const SizedBox(height: 20),
           navBtn(
-            icon: Icons.dashboard_rounded,
+            icon: Icons.dashboard_outlined,
             tooltip: kBrandAppName,
             active: true,
             onTap: () {},
@@ -184,27 +171,13 @@ class _DesktopHomePageState extends State<DesktopHomePage>
             ),
           if (!bind.isDisableSettings())
             navBtn(
-              icon: Icons.tune_rounded,
+              icon: Icons.settings_outlined,
               tooltip: translate('Settings'),
               onTap: DesktopTabPage.onAddSetting,
             ),
-          navBtn(
-            icon: Icons.support_agent_rounded,
-            tooltip: 'PC Store Support ($kBrandSupportEmail)',
-            onTap: () async {
-              final uri = Uri.parse(kBrandSupportMailto);
-              if (await canLaunchUrl(uri)) {
-                await launchUrl(uri);
-              } else {
-                Clipboard.setData(
-                    const ClipboardData(text: kBrandSupportEmail));
-                showToast(translate('Copied'));
-              }
-            },
-          ),
           const Spacer(),
           navBtn(
-            icon: isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+            icon: isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
             tooltip: isDark ? translate('Light') : translate('Dark'),
             onTap: () {
               MyTheme.changeDarkMode(isDark ? ThemeMode.light : ThemeMode.dark);
@@ -231,9 +204,11 @@ class _DesktopHomePageState extends State<DesktopHomePage>
 
   Widget _buildAccessPassCard(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final accent = isDark ? MyTheme.cyanGlow : const Color(0xFF0284C7);
-    final indigo = isDark ? MyTheme.indigoPulse : const Color(0xFF4F46E5);
-    final muted = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
+    final primaryText =
+        isDark ? const Color(0xFFF4F4F5) : const Color(0xFF0F172A);
+    final muted = isDark ? const Color(0xFFA1A1AA) : const Color(0xFF64748B);
+    final border = isDark ? const Color(0xFF2A2A30) : const Color(0xFFE2E8F0);
+    final accent = isDark ? const Color(0xFF3B82F6) : const Color(0xFF1E3A8A);
 
     return Consumer<ServerModel>(
       builder: (context, model, child) {
@@ -244,28 +219,9 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         return Container(
           padding: const EdgeInsets.fromLTRB(18, 16, 16, 15),
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: isDark
-                  ? [const Color(0xFF121D35), const Color(0xFF0B1325)]
-                  : [Colors.white, const Color(0xFFF6F9FE)],
-            ),
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(
-              color: isDark
-                  ? accent.withOpacity(0.28)
-                  : const Color(0xFFDCE4F0),
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: isDark
-                    ? Colors.black.withOpacity(0.28)
-                    : const Color(0xFF0F172A).withOpacity(0.05),
-                blurRadius: 16,
-                offset: const Offset(0, 6),
-              ),
-            ],
+            color: isDark ? const Color(0xFF1B1B1F) : Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: border),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -276,34 +232,20 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                 children: [
                   Row(
                     children: [
-                      Container(
-                        width: 7,
-                        height: 7,
-                        decoration: BoxDecoration(
-                          color: accent,
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: accent.withOpacity(0.6),
-                              blurRadius: 6,
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 8),
+                      Icon(Icons.computer_outlined, size: 15, color: muted),
+                      const SizedBox(width: 7),
                       Text(
-                        'THIS WORKSTATION',
+                        translate('Your Desktop'),
                         style: TextStyle(
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 1.3,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
                           color: muted,
                         ),
                       ),
                     ],
                   ),
                   InkWell(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(6),
                     onTap: () {
                       Clipboard.setData(
                           ClipboardData(text: model.serverId.text));
@@ -313,20 +255,23 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                       padding: const EdgeInsets.symmetric(
                           horizontal: 9, vertical: 4),
                       decoration: BoxDecoration(
-                        color: accent.withOpacity(0.13),
-                        borderRadius: BorderRadius.circular(8),
+                        color: isDark
+                            ? const Color(0xFF27272A)
+                            : const Color(0xFFF1F5F9),
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(color: border),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.copy_rounded, size: 12, color: accent),
-                          const SizedBox(width: 4),
+                          Icon(Icons.copy_rounded, size: 12, color: muted),
+                          const SizedBox(width: 5),
                           Text(
                             translate("Copy"),
                             style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: accent,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              color: primaryText,
                             ),
                           ),
                         ],
@@ -353,10 +298,10 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                     contentPadding: EdgeInsets.symmetric(vertical: 2),
                   ),
                   style: TextStyle(
-                    fontSize: 25,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 1.5,
-                    color: isDark ? Colors.white : const Color(0xFF0F172A),
+                    fontSize: 24,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.2,
+                    color: primaryText,
                   ),
                 ).workaroundFreezeLinuxMint(),
               ),
@@ -366,18 +311,14 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                     const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
                 decoration: BoxDecoration(
                   color: isDark
-                      ? const Color(0xFF080E1C)
-                      : const Color(0xFFF1F5FB),
-                  borderRadius: BorderRadius.circular(11),
-                  border: Border.all(
-                    color: isDark
-                        ? MyTheme.obsidianBorder
-                        : const Color(0xFFDCE4F0),
-                  ),
+                      ? const Color(0xFF121215)
+                      : const Color(0xFFF8FAFC),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: border),
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.key_rounded, size: 14, color: indigo),
+                    Icon(Icons.lock_outline_rounded, size: 14, color: muted),
                     const SizedBox(width: 7),
                     Expanded(
                       child: GestureDetector(
@@ -400,12 +341,10 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                             contentPadding: EdgeInsets.symmetric(vertical: 2),
                           ),
                           style: TextStyle(
-                            fontSize: 14,
+                            fontSize: 13.5,
                             fontWeight: FontWeight.w600,
-                            letterSpacing: 0.8,
-                            color: isDark
-                                ? const Color(0xFFE2E8F0)
-                                : const Color(0xFF1E293B),
+                            letterSpacing: 0.6,
+                            color: primaryText,
                           ),
                         ).workaroundFreezeLinuxMint(),
                       ),
@@ -421,7 +360,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                         child: Tooltip(
                           message: translate('Copy'),
                           child: Icon(Icons.content_copy_rounded,
-                              size: 15, color: muted),
+                              size: 14, color: muted),
                         ),
                       ).marginOnly(right: 8),
                     if (showOneTime)
@@ -429,13 +368,17 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                         onPressed: () => bind.mainUpdateTemporaryPassword(),
                         child: Tooltip(
                           message: translate('Refresh Password'),
-                          child: Obx(() => RotatedBox(
+                          child: Obx(() {
+                            final isHov = refreshHover.value;
+                            return RotatedBox(
                               quarterTurns: 2,
                               child: Icon(
                                 Icons.refresh_rounded,
-                                color: refreshHover.value ? accent : muted,
-                                size: 17,
-                              ))),
+                                color: isHov ? accent : muted,
+                                size: 16,
+                              ),
+                            );
+                          }),
                         ),
                         onHover: (v) => refreshHover.value = v,
                       ).marginOnly(right: 6),
@@ -447,11 +390,14 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                         onHover: (v) => editHover.value = v,
                         child: Tooltip(
                           message: translate('Change Password'),
-                          child: Obx(() => Icon(
-                                Icons.edit_outlined,
-                                size: 16,
-                                color: editHover.value ? accent : muted,
-                              )),
+                          child: Obx(() {
+                            final isHov = editHover.value;
+                            return Icon(
+                              Icons.edit_outlined,
+                              size: 15,
+                              color: isHov ? accent : muted,
+                            );
+                          }),
                         ),
                       ),
                   ],
@@ -1261,25 +1207,13 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       children: [
         Container(
           margin: EdgeInsets.fromLTRB(
-              16, marginTop > 12 ? 12 : marginTop, 16, bind.isIncomingOnly() ? marginTop : 4),
+              0, marginTop > 12 ? 12 : marginTop, 0, bind.isIncomingOnly() ? marginTop : 4),
           child: Container(
               decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  gradient: const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      Color(0xFF0284C7),
-                      Color(0xFF4F46E5),
-                    ],
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF0EA5E9).withOpacity(0.24),
-                      blurRadius: 16,
-                      offset: const Offset(0, 6),
-                    ),
-                  ]),
+                borderRadius: BorderRadius.circular(10),
+                color: const Color(0xFF1E3A8A),
+                border: Border.all(color: const Color(0xFF2563EB)),
+              ),
               padding: const EdgeInsets.all(16),
               child: Column(
                   mainAxisAlignment: MainAxisAlignment.start,

@@ -98,10 +98,12 @@ class _PeerCardState extends State<_PeerCard>
     final peer = super.widget.peer;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final idleBorder =
-        isDark ? MyTheme.obsidianBorder : const Color(0xFFDCE4F0);
+        isDark ? const Color(0xFF2A2A30) : const Color(0xFFE2E8F0);
+    final hoverBorderColor =
+        isDark ? const Color(0xFF3B82F6) : const Color(0xFF1E3A8A);
     var deco = Rx<BoxDecoration?>(
       BoxDecoration(
-        border: Border.all(color: idleBorder, width: 1.2),
+        border: Border.all(color: idleBorder, width: 1.0),
         borderRadius: BorderRadius.circular(
           peerCardUiType.value == PeerUiType.grid ? _cardRadius : _tileRadius,
         ),
@@ -110,27 +112,15 @@ class _PeerCardState extends State<_PeerCard>
     return MouseRegion(
       onEnter: (evt) {
         deco.value = BoxDecoration(
-          border: Border.all(
-              color: Theme.of(context).colorScheme.primary,
-              width: _borderWidth),
+          border: Border.all(color: hoverBorderColor, width: 1.5),
           borderRadius: BorderRadius.circular(
             peerCardUiType.value == PeerUiType.grid ? _cardRadius : _tileRadius,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: Theme.of(context)
-                  .colorScheme
-                  .primary
-                  .withOpacity(isDark ? 0.22 : 0.14),
-              blurRadius: 14,
-              spreadRadius: 0,
-            ),
-          ],
         );
       },
       onExit: (evt) {
         deco.value = BoxDecoration(
-          border: Border.all(color: idleBorder, width: 1.2),
+          border: Border.all(color: idleBorder, width: 1.0),
           borderRadius: BorderRadius.circular(
             peerCardUiType.value == PeerUiType.grid ? _cardRadius : _tileRadius,
           ),
@@ -302,7 +292,7 @@ class _PeerCardState extends State<_PeerCard>
         ? peer.hostname
         : '${peer.username}${peer.username.isNotEmpty && peer.hostname.isNotEmpty ? '@' : ''}${peer.hostname}';
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final accent = isDark ? MyTheme.cyanGlow : const Color(0xFF0284C7);
+    final muted = isDark ? const Color(0xFFA1A1AA) : const Color(0xFF64748B);
     final primaryTitle = peer.alias.isNotEmpty
         ? peer.alias
         : (name.isNotEmpty ? name : formatID(peer.id));
@@ -316,123 +306,83 @@ class _PeerCardState extends State<_PeerCard>
           child: ClipRRect(
             borderRadius: BorderRadius.circular(_cardRadius - _borderWidth),
             child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: isDark
-                      ? [const Color(0xFF10192E), const Color(0xFF0B1120)]
-                      : [Colors.white, const Color(0xFFF8FAFE)],
-                ),
-              ),
+              color: isDark ? const Color(0xFF1B1B1F) : Colors.white,
+              padding: const EdgeInsets.fromLTRB(12, 12, 8, 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Container(
-                    height: 3,
-                    decoration: BoxDecoration(
-                      gradient: peer.online
-                          ? const LinearGradient(
-                              colors: [Color(0xFF00E5FF), Color(0xFF6366F1)],
-                            )
-                          : LinearGradient(
-                              colors: isDark
-                                  ? [
-                                      const Color(0xFF1E2D4A),
-                                      const Color(0xFF162138)
-                                    ]
-                                  : [
-                                      const Color(0xFFDCE4F0),
-                                      const Color(0xFFCBD5E1)
-                                    ],
-                            ),
-                    ),
-                  ),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Row(
-                            children: [
-                              Container(
-                                width: 38,
-                                height: 38,
-                                padding: const EdgeInsets.all(6),
-                                decoration: BoxDecoration(
-                                  color: isDark
-                                      ? const Color(0xFF16233E)
-                                      : const Color(0xFFEEF4FB),
-                                  borderRadius: BorderRadius.circular(11),
-                                  border: Border.all(
-                                    color: isDark
-                                        ? MyTheme.obsidianBorder
-                                        : const Color(0xFFDCE4F0),
-                                  ),
-                                ),
-                                child: getPlatformImage(peer.platform, size: 24),
-                              ),
-                              const SizedBox(width: 8),
-                              getOnline(8, peer.online),
-                              const Spacer(),
-                              checkBoxOrActionMoreLandscape(peer,
-                                  isTile: false),
-                            ],
+                  Row(
+                    children: [
+                      Container(
+                        width: 36,
+                        height: 36,
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? const Color(0xFF27272A)
+                              : const Color(0xFFF1F5F9),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: isDark
+                                ? const Color(0xFF3F3F46)
+                                : const Color(0xFFE2E8F0),
                           ),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Tooltip(
-                                message: primaryTitle,
-                                waitDuration: const Duration(seconds: 1),
-                                child: Text(
-                                  primaryTitle,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: isDark
-                                        ? Colors.white
-                                        : const Color(0xFF0F172A),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 3),
-                              Text(
-                                formatID(peer.id),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w600,
-                                  letterSpacing: 0.6,
-                                  color: accent.withOpacity(0.9),
-                                ),
-                              ),
-                              if (_showNote(peer))
-                                Tooltip(
-                                  message: peer.note,
-                                  waitDuration: const Duration(seconds: 1),
-                                  child: Text(
-                                    peer.note,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 10.5,
-                                      color: isDark
-                                          ? const Color(0xFF94A3B8)
-                                          : const Color(0xFF64748B),
-                                    ),
-                                  ).marginOnly(top: 2),
-                                ),
-                            ],
-                          ),
-                        ],
+                        ),
+                        child: getPlatformImage(peer.platform, size: 22),
                       ),
-                    ),
+                      const SizedBox(width: 8),
+                      getOnline(8, peer.online),
+                      const Spacer(),
+                      checkBoxOrActionMoreLandscape(peer, isTile: false),
+                    ],
+                  ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Tooltip(
+                        message: primaryTitle,
+                        waitDuration: const Duration(seconds: 1),
+                        child: Text(
+                          primaryTitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w600,
+                            color: isDark
+                                ? const Color(0xFFF4F4F5)
+                                : const Color(0xFF0F172A),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        formatID(peer.id),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w500,
+                          letterSpacing: 0.4,
+                          color: muted,
+                        ),
+                      ),
+                      if (_showNote(peer))
+                        Tooltip(
+                          message: peer.note,
+                          waitDuration: const Duration(seconds: 1),
+                          child: Text(
+                            peer.note,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              color: muted.withOpacity(0.8),
+                            ),
+                          ).marginOnly(top: 2),
+                        ),
+                    ],
                   ),
                 ],
               ),

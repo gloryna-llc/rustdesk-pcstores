@@ -163,48 +163,29 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF0E172A) : Colors.white,
-                borderRadius: BorderRadius.circular(20),
+                color: isDark ? const Color(0xFF1B1B1F) : Colors.white,
+                borderRadius: BorderRadius.circular(8),
                 border: Border.all(
-                  color: isReady
-                      ? MyTheme.emeraldOnline.withOpacity(0.35)
-                      : (isDark
-                          ? MyTheme.obsidianBorder
-                          : const Color(0xFFDCE4F0)),
+                  color: isDark
+                      ? const Color(0xFF2A2A30)
+                      : const Color(0xFFE2E8F0),
                 ),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
-                    height: 8,
-                    width: 8,
+                    height: 7,
+                    width: 7,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: dotColor,
-                      boxShadow: [
-                        BoxShadow(
-                          color: dotColor.withOpacity(0.6),
-                          blurRadius: 7,
-                        ),
-                      ],
                     ),
                   ),
                   const SizedBox(width: 8),
                   _buildConnStatusMsg(),
-                  const SizedBox(width: 8),
-                  Text(
-                    '• PC Store Relay',
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w600,
-                      color: isDark
-                          ? const Color(0xFF94A3B8)
-                          : const Color(0xFF64748B),
-                    ),
-                  ),
                 ],
               ),
             ),
@@ -387,62 +368,32 @@ class _ConnectionPageState extends State<ConnectionPage>
   Widget build(BuildContext context) {
     final isOutgoingOnly = bind.isOutgoingOnly();
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final accent = isDark ? MyTheme.cyanGlow : const Color(0xFF0284C7);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(22, 16, 22, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Top Brand + Live Relay Header
+          // Clean Executive Header Row
           Row(
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Text(
-                        kBrandAppName,
-                        style: TextStyle(
-                          fontSize: 19,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 0.2,
-                          color:
-                              isDark ? Colors.white : const Color(0xFF0F172A),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: accent.withOpacity(isDark ? 0.14 : 0.10),
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(
-                            color: accent.withOpacity(0.3),
-                          ),
-                        ),
-                        child: Text(
-                          'COMMAND CENTER',
-                          style: TextStyle(
-                            fontSize: 9.5,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 1.2,
-                            color: accent,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+              Text(
+                kBrandAppName,
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.2,
+                  color: isDark
+                      ? const Color(0xFFF4F4F5)
+                      : const Color(0xFF0F172A),
+                ),
               ),
               const Spacer(),
               if (!isOutgoingOnly) const OnlineStatusWidget(compact: true),
             ],
           ),
           const SizedBox(height: 16),
-          // 2-Card Horizontal Bento Top Deck (Spotlight Launcher | Access Pass)
+          // 2-Card Horizontal Bento Top Deck (Remote Connect | This Workstation)
           IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -521,28 +472,28 @@ class _ConnectionPageState extends State<ConnectionPage>
     required VoidCallback onTap,
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final accent = isDark ? MyTheme.cyanGlow : const Color(0xFF0284C7);
     final hover = false.obs;
-    return Obx(
-      () => InkWell(
-        borderRadius: BorderRadius.circular(10),
+    return Obx(() {
+      final isHovered = hover.value;
+      return InkWell(
+        borderRadius: BorderRadius.circular(7),
         onHover: (v) => hover.value = v,
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(
-            color: hover.value
-                ? accent.withOpacity(isDark ? 0.16 : 0.12)
-                : (isDark
-                    ? const Color(0xFF091020)
-                    : const Color(0xFFF1F5FB)),
-            borderRadius: BorderRadius.circular(10),
+            color: isHovered
+                ? (isDark ? const Color(0xFF27272A) : const Color(0xFFE2E8F0))
+                : (isDark ? const Color(0xFF141417) : const Color(0xFFF8FAFC)),
+            borderRadius: BorderRadius.circular(7),
             border: Border.all(
-              color: hover.value
-                  ? accent.withOpacity(0.45)
+              color: isHovered
+                  ? (isDark
+                      ? const Color(0xFF3F3F46)
+                      : const Color(0xFFCBD5E1))
                   : (isDark
-                      ? MyTheme.obsidianBorder
-                      : const Color(0xFFDCE4F0)),
+                      ? const Color(0xFF2A2A30)
+                      : const Color(0xFFE2E8F0)),
             ),
           ),
           child: Row(
@@ -551,10 +502,12 @@ class _ConnectionPageState extends State<ConnectionPage>
               Icon(
                 icon,
                 size: 14,
-                color: hover.value
-                    ? accent
+                color: isHovered
+                    ? (isDark
+                        ? const Color(0xFFF4F4F5)
+                        : const Color(0xFF0F172A))
                     : (isDark
-                        ? const Color(0xFF94A3B8)
+                        ? const Color(0xFFA1A1AA)
                         : const Color(0xFF475569)),
               ),
               const SizedBox(width: 6),
@@ -562,343 +515,292 @@ class _ConnectionPageState extends State<ConnectionPage>
                 label,
                 style: TextStyle(
                   fontSize: 11.5,
-                  fontWeight: FontWeight.w600,
-                  color: hover.value
-                      ? (isDark ? Colors.white : const Color(0xFF0F172A))
+                  fontWeight: FontWeight.w500,
+                  color: isHovered
+                      ? (isDark
+                          ? const Color(0xFFF4F4F5)
+                          : const Color(0xFF0F172A))
                       : (isDark
-                          ? const Color(0xFFCBD5E1)
+                          ? const Color(0xFFD4D4D8)
                           : const Color(0xFF334155)),
                 ),
               ),
             ],
           ),
         ),
-      ),
-    );
+      );
+    });
   }
 
   /// UI for the remote ID TextField.
   /// Search for a peer.
   Widget _buildRemoteIDTextField(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final accentColor = isDark ? MyTheme.cyanGlow : const Color(0xFF0284C7);
-    return Obx(() => AnimatedContainer(
-      duration: const Duration(milliseconds: 180),
-      padding: const EdgeInsets.fromLTRB(18, 16, 18, 15),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: isDark
-              ? [const Color(0xFF101A30), const Color(0xFF0B1222)]
-              : [Colors.white, const Color(0xFFF8FAFE)],
-        ),
-        borderRadius: const BorderRadius.all(Radius.circular(18)),
-        border: Border.all(
-          color: _idInputFocused.value
-              ? accentColor.withOpacity(0.75)
-              : (isDark ? MyTheme.obsidianBorder : const Color(0xFFDCE4F0)),
-          width: _idInputFocused.value ? 1.4 : 1.0,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: _idInputFocused.value
-                ? accentColor.withOpacity(isDark ? 0.16 : 0.12)
-                : Colors.black.withOpacity(isDark ? 0.24 : 0.04),
-            blurRadius: _idInputFocused.value ? 22 : 14,
-            offset: const Offset(0, 6),
+    final accentColor =
+        isDark ? const Color(0xFF3B82F6) : const Color(0xFF1E3A8A);
+    final borderColor =
+        isDark ? const Color(0xFF2A2A30) : const Color(0xFFE2E8F0);
+    return Obx(() {
+      final isFocused = _idInputFocused.value;
+      return Container(
+        padding: const EdgeInsets.fromLTRB(18, 16, 18, 15),
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF1B1B1F) : Colors.white,
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
+          border: Border.all(
+            color: isFocused ? accentColor : borderColor,
+            width: 1.0,
           ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Row(
-            children: [
-              Expanded(child: getConnectionPageTitle(context, false)),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                decoration: BoxDecoration(
-                  color: MyTheme.indigoPulse.withOpacity(isDark ? 0.18 : 0.10),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color:
-                        MyTheme.indigoPulse.withOpacity(isDark ? 0.35 : 0.22),
-                  ),
-                ),
-                child: Text(
-                  'E2E ENCRYPTED',
-                  style: TextStyle(
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.0,
-                    color: isDark
-                        ? const Color(0xFFA5B4FC)
-                        : const Color(0xFF4F46E5),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                  child: RawAutocomplete<Peer>(
-                optionsBuilder: (TextEditingValue textEditingValue) {
-                  if (textEditingValue.text == '') {
-                    _autocompleteOpts = const Iterable<Peer>.empty();
-                  } else if (_allPeersLoader.peers.isEmpty &&
-                      !_allPeersLoader.isPeersLoaded) {
-                    Peer emptyPeer = Peer(
-                      id: '',
-                      username: '',
-                      hostname: '',
-                      alias: '',
-                      platform: '',
-                      tags: [],
-                      hash: '',
-                      password: '',
-                      forceAlwaysRelay: false,
-                      rdpPort: '',
-                      rdpUsername: '',
-                      loginName: '',
-                      device_group_name: '',
-                      note: '',
-                    );
-                    _autocompleteOpts = [emptyPeer];
-                  } else {
-                    String textWithoutSpaces =
-                        textEditingValue.text.replaceAll(" ", "");
-                    if (int.tryParse(textWithoutSpaces) != null) {
-                      textEditingValue = TextEditingValue(
-                        text: textWithoutSpaces,
-                        selection: textEditingValue.selection,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            getConnectionPageTitle(context, false),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                    child: RawAutocomplete<Peer>(
+                  optionsBuilder: (TextEditingValue textEditingValue) {
+                    if (textEditingValue.text == '') {
+                      _autocompleteOpts = const Iterable<Peer>.empty();
+                    } else if (_allPeersLoader.peers.isEmpty &&
+                        !_allPeersLoader.isPeersLoaded) {
+                      Peer emptyPeer = Peer(
+                        id: '',
+                        username: '',
+                        hostname: '',
+                        alias: '',
+                        platform: '',
+                        tags: [],
+                        hash: '',
+                        password: '',
+                        forceAlwaysRelay: false,
+                        rdpPort: '',
+                        rdpUsername: '',
+                        loginName: '',
+                        device_group_name: '',
+                        note: '',
                       );
+                      _autocompleteOpts = [emptyPeer];
+                    } else {
+                      String textWithoutSpaces =
+                          textEditingValue.text.replaceAll(" ", "");
+                      if (int.tryParse(textWithoutSpaces) != null) {
+                        textEditingValue = TextEditingValue(
+                          text: textWithoutSpaces,
+                          selection: textEditingValue.selection,
+                        );
+                      }
+                      String textToFind = textEditingValue.text.toLowerCase();
+                      _autocompleteOpts = _allPeersLoader.peers
+                          .where((peer) =>
+                              peer.id.toLowerCase().contains(textToFind) ||
+                              peer.username
+                                  .toLowerCase()
+                                  .contains(textToFind) ||
+                              peer.hostname
+                                  .toLowerCase()
+                                  .contains(textToFind) ||
+                              peer.alias.toLowerCase().contains(textToFind))
+                          .toList();
+                      _allPeersLoader.queryOnlines(_autocompleteOpts);
                     }
-                    String textToFind = textEditingValue.text.toLowerCase();
-                    _autocompleteOpts = _allPeersLoader.peers
-                        .where((peer) =>
-                            peer.id.toLowerCase().contains(textToFind) ||
-                            peer.username
-                                .toLowerCase()
-                                .contains(textToFind) ||
-                            peer.hostname
-                                .toLowerCase()
-                                .contains(textToFind) ||
-                            peer.alias.toLowerCase().contains(textToFind))
-                        .toList();
-                    _allPeersLoader.queryOnlines(_autocompleteOpts);
-                  }
-                  return _autocompleteOpts;
-                },
-                focusNode: _idFocusNode,
-                textEditingController: _idEditingController,
-                fieldViewBuilder: (
-                  BuildContext context,
-                  TextEditingController fieldTextEditingController,
-                  FocusNode fieldFocusNode,
-                  VoidCallback onFieldSubmitted,
-                ) {
-                  updateTextAndPreserveSelection(
-                      fieldTextEditingController, _idController.text);
-                  return Obx(() => TextField(
-                        autocorrect: false,
-                        enableSuggestions: false,
-                        keyboardType: TextInputType.visiblePassword,
-                        focusNode: fieldFocusNode,
-                        style: TextStyle(
-                          fontFamily: 'WorkSans',
-                          fontSize: 18,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 0.6,
-                          height: 1.3,
-                          color: isDark
-                              ? Colors.white
-                              : const Color(0xFF0F172A),
-                        ),
-                        maxLines: 1,
-                        cursorColor: accentColor,
-                        decoration: InputDecoration(
-                            filled: true,
-                            fillColor: isDark
-                                ? const Color(0xFF070C17)
-                                : const Color(0xFFF1F5FB),
-                            prefixIcon: Icon(
-                              Icons.search_rounded,
-                              size: 20,
-                              color: _idInputFocused.value
-                                  ? accentColor
-                                  : (isDark
-                                      ? const Color(0xFF64748B)
-                                      : const Color(0xFF94A3B8)),
-                            ),
-                            counterText: '',
-                            hintText: _idInputFocused.value
-                                ? null
-                                : translate('Enter Remote ID'),
-                            contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 14, vertical: 11)),
-                        controller: fieldTextEditingController,
-                        inputFormatters: [IDTextInputFormatter()],
-                        onChanged: (v) {
-                          _idController.id = v;
-                        },
-                        onSubmitted: (_) {
-                          onConnect();
-                        },
-                      ).workaroundFreezeLinuxMint());
-                },
-                onSelected: (option) {
-                  setState(() {
-                    _idController.id = option.id;
-                    FocusScope.of(context).unfocus();
-                  });
-                },
-                optionsViewBuilder: (BuildContext context,
-                    AutocompleteOnSelected<Peer> onSelected,
-                    Iterable<Peer> options) {
-                  options = _autocompleteOpts;
-                  double maxHeight = options.length * 50;
-                  if (options.length == 1) {
-                    maxHeight = 52;
-                  } else if (options.length == 3) {
-                    maxHeight = 146;
-                  } else if (options.length == 4) {
-                    maxHeight = 193;
-                  }
-                  maxHeight = maxHeight.clamp(0, 200);
-
-                  return Align(
-                    alignment: Alignment.topLeft,
-                    child: Container(
-                        decoration: BoxDecoration(
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.35),
-                              blurRadius: 14,
-                              spreadRadius: 1,
-                            ),
-                          ],
-                        ),
-                        child: ClipRRect(
-                            borderRadius: BorderRadius.circular(12),
-                            child: Material(
-                              color: Theme.of(context).dialogBackgroundColor,
-                              elevation: 4,
-                              child: ConstrainedBox(
-                                constraints: BoxConstraints(
-                                  maxHeight: maxHeight,
-                                  maxWidth: 380,
-                                ),
-                                child: _allPeersLoader.peers.isEmpty &&
-                                        !_allPeersLoader.isPeersLoaded
-                                    ? Container(
-                                        height: 80,
-                                        child: Center(
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                          ),
-                                        ))
-                                    : Padding(
-                                        padding:
-                                            const EdgeInsets.only(top: 5),
-                                        child: ListView(
-                                          children: options
-                                              .map((peer) =>
-                                                  AutocompletePeerTile(
-                                                      onSelect: () =>
-                                                          onSelected(peer),
-                                                      peer: peer))
-                                              .toList(),
-                                        ),
-                                      ),
-                              ),
-                            ))),
-                  );
-                },
-              )),
-              const SizedBox(width: 10),
-              Container(
-                height: 44.0,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [Color(0xFF0EA5E9), Color(0xFF4F46E5)],
-                  ),
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF0EA5E9).withOpacity(0.35),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.transparent,
-                    shadowColor: Colors.transparent,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(horizontal: 18),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  onPressed: () {
-                    onConnect();
+                    return _autocompleteOpts;
                   },
-                  icon: const Icon(Icons.bolt_rounded, size: 18),
-                  label: Text(
-                    translate("Connect"),
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 14,
+                  focusNode: _idFocusNode,
+                  textEditingController: _idEditingController,
+                  fieldViewBuilder: (
+                    BuildContext context,
+                    TextEditingController fieldTextEditingController,
+                    FocusNode fieldFocusNode,
+                    VoidCallback onFieldSubmitted,
+                  ) {
+                    updateTextAndPreserveSelection(
+                        fieldTextEditingController, _idController.text);
+                    return Obx(() => TextField(
+                          autocorrect: false,
+                          enableSuggestions: false,
+                          keyboardType: TextInputType.visiblePassword,
+                          focusNode: fieldFocusNode,
+                          style: TextStyle(
+                            fontFamily: 'WorkSans',
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 0.4,
+                            height: 1.3,
+                            color: isDark
+                                ? const Color(0xFFF4F4F5)
+                                : const Color(0xFF0F172A),
+                          ),
+                          maxLines: 1,
+                          cursorColor: accentColor,
+                          decoration: InputDecoration(
+                              filled: true,
+                              fillColor: isDark
+                                  ? const Color(0xFF121215)
+                                  : const Color(0xFFF8FAFC),
+                              prefixIcon: Icon(
+                                Icons.search_rounded,
+                                size: 18,
+                                color: _idInputFocused.value
+                                    ? accentColor
+                                    : (isDark
+                                        ? const Color(0xFF71717A)
+                                        : const Color(0xFF94A3B8)),
+                              ),
+                              counterText: '',
+                              hintText: _idInputFocused.value
+                                  ? null
+                                  : translate('Enter Remote ID'),
+                              contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 11)),
+                          controller: fieldTextEditingController,
+                          inputFormatters: [IDTextInputFormatter()],
+                          onChanged: (v) {
+                            _idController.id = v;
+                          },
+                          onSubmitted: (_) {
+                            onConnect();
+                          },
+                        ).workaroundFreezeLinuxMint());
+                  },
+                  onSelected: (option) {
+                    setState(() {
+                      _idController.id = option.id;
+                      FocusScope.of(context).unfocus();
+                    });
+                  },
+                  optionsViewBuilder: (BuildContext context,
+                      AutocompleteOnSelected<Peer> onSelected,
+                      Iterable<Peer> options) {
+                    options = _autocompleteOpts;
+                    double maxHeight = options.length * 50;
+                    if (options.length == 1) {
+                      maxHeight = 52;
+                    } else if (options.length == 3) {
+                      maxHeight = 146;
+                    } else if (options.length == 4) {
+                      maxHeight = 193;
+                    }
+                    maxHeight = maxHeight.clamp(0, 200);
+
+                    return Align(
+                      alignment: Alignment.topLeft,
+                      child: Container(
+                          decoration: BoxDecoration(
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.28),
+                                blurRadius: 10,
+                                spreadRadius: 0,
+                              ),
+                            ],
+                          ),
+                          child: ClipRRect(
+                              borderRadius: BorderRadius.circular(8),
+                              child: Material(
+                                color: Theme.of(context).dialogBackgroundColor,
+                                elevation: 4,
+                                child: ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    maxHeight: maxHeight,
+                                    maxWidth: 380,
+                                  ),
+                                  child: _allPeersLoader.peers.isEmpty &&
+                                          !_allPeersLoader.isPeersLoaded
+                                      ? Container(
+                                          height: 80,
+                                          child: Center(
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                            ),
+                                          ))
+                                      : Padding(
+                                          padding:
+                                              const EdgeInsets.only(top: 5),
+                                          child: ListView(
+                                            children: options
+                                                .map((peer) =>
+                                                    AutocompletePeerTile(
+                                                        onSelect: () =>
+                                                            onSelected(peer),
+                                                        peer: peer))
+                                                .toList(),
+                                          ),
+                                        ),
+                                ),
+                              ))),
+                    );
+                  },
+                )),
+                const SizedBox(width: 10),
+                SizedBox(
+                  height: 42.0,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: isDark
+                          ? const Color(0xFF2563EB)
+                          : const Color(0xFF1E3A8A),
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                    onPressed: () {
+                      onConnect();
+                    },
+                    child: Text(
+                      translate("Connect"),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13.5,
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 11),
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            children: [
-              _modeChip(
-                context,
-                icon: Icons.folder_copy_outlined,
-                label: translate('Transfer file'),
-                onTap: () => onConnect(isFileTransfer: true),
-              ),
-              if (!isTerminalMenuHidden())
+              ],
+            ),
+            const SizedBox(height: 11),
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
                 _modeChip(
                   context,
-                  icon: Icons.terminal_rounded,
-                  label: translate('Terminal'),
-                  onTap: () => onConnect(isTerminal: true),
+                  icon: Icons.folder_outlined,
+                  label: translate('Transfer file'),
+                  onTap: () => onConnect(isFileTransfer: true),
                 ),
-              if (isDesktop && !isTcpTunnelingMenuHidden())
+                if (!isTerminalMenuHidden())
+                  _modeChip(
+                    context,
+                    icon: Icons.terminal_outlined,
+                    label: translate('Terminal'),
+                    onTap: () => onConnect(isTerminal: true),
+                  ),
+                if (isDesktop && !isTcpTunnelingMenuHidden())
+                  _modeChip(
+                    context,
+                    icon: Icons.lan_outlined,
+                    label: translate('TCP tunneling'),
+                    onTap: () => onConnect(isTcpTunneling: true),
+                  ),
                 _modeChip(
                   context,
-                  icon: Icons.hub_outlined,
-                  label: translate('TCP tunneling'),
-                  onTap: () => onConnect(isTcpTunneling: true),
+                  icon: Icons.verified_user_outlined,
+                  label: translate('Request approval'),
+                  onTap: () => connect(context, _idController.id,
+                      loginMethod: 'request-approval'),
                 ),
-              _modeChip(
-                context,
-                icon: Icons.verified_user_outlined,
-                label: translate('Request approval'),
-                onTap: () => connect(context, _idController.id,
-                    loginMethod: 'request-approval'),
-              ),
-            ],
-          ),
-        ],
-      ),
-    ));
+              ],
+            ),
+          ],
+        ),
+      );
+    });
   }
 }

@@ -6,42 +6,31 @@ import '../../common.dart';
 
 Widget getConnectionPageTitle(BuildContext context, bool isWeb) {
   final isDark = Theme.of(context).brightness == Brightness.dark;
-  final accent = isDark ? MyTheme.cyanGlow : const Color(0xFF0284C7);
   return Row(
     children: [
       Expanded(
           child: Row(
         children: [
-          Container(
-            width: 8,
-            height: 8,
-            margin: const EdgeInsets.only(right: 9),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: accent,
-              boxShadow: [
-                BoxShadow(
-                  color: accent.withOpacity(0.55),
-                  blurRadius: 8,
-                ),
-              ],
-            ),
-          ),
+          Icon(
+            Icons.desktop_windows_outlined,
+            size: 17,
+            color: isDark ? const Color(0xFFA1A1AA) : const Color(0xFF475569),
+          ).marginOnly(right: 8),
           AutoSizeText(
             translate('Control Remote Desktop'),
             maxLines: 1,
-            style: Theme.of(context).textTheme.titleLarge?.merge(TextStyle(
+            style: Theme.of(context).textTheme.titleLarge?.merge(const TextStyle(
                   height: 1,
-                  fontSize: 16.5,
-                  fontWeight: FontWeight.w700,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
                 )),
           ).marginOnly(right: 6),
           Tooltip(
-            waitDuration: Duration(milliseconds: 300),
+            waitDuration: const Duration(milliseconds: 300),
             message: translate(isWeb ? "web_id_input_tip" : "id_input_tip"),
             child: Icon(
               Icons.help_outline_outlined,
-              size: 15,
+              size: 14,
               color: Theme.of(context)
                   .textTheme
                   .titleLarge

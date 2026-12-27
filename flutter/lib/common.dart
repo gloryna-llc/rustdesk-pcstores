@@ -168,31 +168,31 @@ class ColorThemeExtension extends ThemeExtension<ColorThemeExtension> {
   final Color? divider;
 
   static final light = ColorThemeExtension(
-    border: Color(0xFFDCE4F0),
+    border: Color(0xFFE2E8F0),
     border2: Color(0xFFCBD5E1),
     border3: Color(0xFFE2E8F0),
-    highlight: Color(0xFFEAF2FA),
+    highlight: Color(0xFFF1F5F9),
     drag_indicator: Color(0xFF475569),
     shadow: Color(0xFF0F172A),
     errorBannerBg: Color(0xFFFDEEEB),
-    me: Color(0xFF059669),
-    toastBg: Color(0xFF0F172A).withOpacity(0.88),
+    me: Color(0xFF15803D),
+    toastBg: Color(0xFF18181B).withOpacity(0.92),
     toastText: Colors.white,
-    divider: Color(0xFFDCE4F0),
+    divider: Color(0xFFE2E8F0),
   );
 
   static final dark = ColorThemeExtension(
-    border: Color(0xFF1E2D4A),
-    border2: Color(0xFF33476B),
-    border3: Color(0xFF233352),
-    highlight: Color(0xFF17233C),
-    drag_indicator: Color(0xFF64748B),
+    border: Color(0xFF2A2A30),
+    border2: Color(0xFF3F3F46),
+    border3: Color(0xFF27272A),
+    highlight: Color(0xFF232329),
+    drag_indicator: Color(0xFF71717A),
     shadow: Colors.black,
-    errorBannerBg: Color(0xFF3B0F26),
-    me: Color(0xFF10B981),
-    toastBg: Color(0xFF0F172A).withOpacity(0.95),
-    toastText: Color(0xFFF8FAFC),
-    divider: Color(0xFF1B2842),
+    errorBannerBg: Color(0xFF2B1418),
+    me: Color(0xFF22C55E),
+    toastBg: Color(0xFF27272A).withOpacity(0.96),
+    toastText: Color(0xFFF4F4F5),
+    divider: Color(0xFF27272A),
   );
 
   @override
@@ -249,25 +249,25 @@ class ColorThemeExtension extends ThemeExtension<ColorThemeExtension> {
 class MyTheme {
   MyTheme._();
 
-  static const Color grayBg = Color(0xFFEDF2F9);
-  static const Color accent = Color(0xFF0EA5E9);
-  static const Color accent50 = Color(0x770EA5E9);
-  static const Color accent80 = Color(0xCC00D8FF);
-  static const Color cyanGlow = Color(0xFF00E5FF);
-  static const Color indigoPulse = Color(0xFF6366F1);
-  static const Color obsidianCanvas = Color(0xFF070B14);
-  static const Color obsidianSurface = Color(0xFF0B1120);
-  static const Color obsidianCard = Color(0xFF111A2E);
-  static const Color obsidianBorder = Color(0xFF1E2D4A);
-  static const Color emeraldOnline = Color(0xFF10B981);
-  static const Color canvasColor = Color(0xFF0B1120);
-  static const Color border = Color(0xFF1E2D4A);
-  static const Color idColor = Color(0xFF00E5FF);
-  static const Color darkGray = Color(0xFF94A3B8);
-  static const Color cmIdColor = Color(0xFF10B981);
+  static const Color grayBg = Color(0xFFF1F5F9);
+  static const Color accent = Color(0xFF2563EB);
+  static const Color accent50 = Color(0x772563EB);
+  static const Color accent80 = Color(0xCC3B82F6);
+  static const Color cyanGlow = Color(0xFF3B82F6);
+  static const Color indigoPulse = Color(0xFF2563EB);
+  static const Color obsidianCanvas = Color(0xFF111113);
+  static const Color obsidianSurface = Color(0xFF161619);
+  static const Color obsidianCard = Color(0xFF1B1B1F);
+  static const Color obsidianBorder = Color(0xFF2A2A30);
+  static const Color emeraldOnline = Color(0xFF22C55E);
+  static const Color canvasColor = Color(0xFF161619);
+  static const Color border = Color(0xFF2A2A30);
+  static const Color idColor = Color(0xFF3B82F6);
+  static const Color darkGray = Color(0xFFA1A1AA);
+  static const Color cmIdColor = Color(0xFF22C55E);
   static const Color dark = Color(0xFF0F172A);
-  static const Color button = Color(0xFF0EA5E9);
-  static const Color hoverBorder = Color(0xFF38BDF8);
+  static const Color button = Color(0xFF2563EB);
+  static const Color hoverBorder = Color(0xFF3F3F46);
 
   // ListTile
   static const ListTileThemeData listTileTheme = ListTileThemeData(
@@ -381,10 +381,10 @@ class MyTheme {
     // https://stackoverflow.com/questions/77537315/after-upgrading-to-flutter-3-16-the-app-bar-background-color-button-size-and
     useMaterial3: false,
     brightness: Brightness.light,
-    hoverColor: Color(0xFFE6EEF8),
-    scaffoldBackgroundColor: Color(0xFFF4F7FC),
-    dialogBackgroundColor: Colors.white,
-    dividerColor: Color(0xFFDCE4F0),
+    hoverColor: Color(0xFFE2E8F0),
+    scaffoldBackgroundColor: Color(0xFFF8FAFC),
+    dialogBackgroundColor: Color(0xFFFFFFFF),
+    dividerColor: Color(0xFFE2E8F0),
     appBarTheme: AppBarTheme(
       backgroundColor: Color(0xFFFFFFFF),
       foregroundColor: Color(0xFF0F172A),
@@ -392,38 +392,38 @@ class MyTheme {
       shadowColor: Colors.transparent,
     ),
     dialogTheme: DialogTheme(
-      elevation: 20,
+      elevation: 8,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20.0),
+        borderRadius: BorderRadius.circular(12.0),
         side: BorderSide(
           width: 1,
-          color: Color(0xFFDCE4F0),
+          color: Color(0xFFE2E8F0),
         ),
       ),
     ),
     scrollbarTheme: scrollbarTheme,
     inputDecorationTheme: isDesktop
         ? InputDecorationTheme(
-            fillColor: Colors.white,
+            fillColor: Color(0xFFFFFFFF),
             filled: true,
             isDense: true,
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: Color(0xFFDCE4F0)),
+              borderRadius: BorderRadius.circular(8),
+              borderSide: BorderSide(color: Color(0xFFCBD5E1)),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: Color(0xFFDCE4F0)),
+              borderRadius: BorderRadius.circular(8),
+              borderSide: BorderSide(color: Color(0xFFCBD5E1)),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: Color(0xFF0284C7), width: 1.5),
+              borderRadius: BorderRadius.circular(8),
+              borderSide: BorderSide(color: Color(0xFF1E3A8A), width: 1.5),
             ),
           )
         : null,
     textTheme: const TextTheme(
         titleLarge: TextStyle(
-            fontSize: 19,
+            fontSize: 18,
             fontWeight: FontWeight.w600,
             color: Color(0xFF0F172A)),
         titleSmall: TextStyle(fontSize: 14, color: Color(0xFF0F172A)),
@@ -434,8 +434,8 @@ class MyTheme {
         labelLarge: TextStyle(
             fontSize: 15.0,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF0284C7))),
-    cardColor: Colors.white,
+            color: Color(0xFF1E3A8A))),
+    cardColor: Color(0xFFFFFFFF),
     hintColor: Color(0xFF94A3B8),
     visualDensity: VisualDensity.adaptivePlatformDensity,
     tabBarTheme: const TabBarTheme(
@@ -450,18 +450,18 @@ class MyTheme {
             style: TextButton.styleFrom(
               splashFactory: NoSplash.splashFactory,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12.0),
+                borderRadius: BorderRadius.circular(8.0),
               ),
             ),
           )
         : mobileTextButtonTheme,
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
-        backgroundColor: Color(0xFF0284C7),
+        backgroundColor: Color(0xFF1E3A8A),
         foregroundColor: Colors.white,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10.0),
+          borderRadius: BorderRadius.circular(8.0),
         ),
       ),
     ),
@@ -471,7 +471,7 @@ class MyTheme {
         foregroundColor: Color(0xFF0F172A),
         side: BorderSide(color: Color(0xFFCBD5E1)),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10.0),
+          borderRadius: BorderRadius.circular(8.0),
         ),
       ),
     ),
@@ -483,18 +483,18 @@ class MyTheme {
         style:
             MenuStyle(backgroundColor: MaterialStatePropertyAll(Colors.white))),
     colorScheme: ColorScheme.light(
-        primary: Color(0xFF0284C7),
-        secondary: indigoPulse,
-        background: Color(0xFFEDF2F9),
-        surface: Colors.white),
+        primary: Color(0xFF1E3A8A),
+        secondary: Color(0xFF2563EB),
+        background: Color(0xFFF1F5F9),
+        surface: Color(0xFFFFFFFF)),
     popupMenuTheme: PopupMenuThemeData(
-        color: Colors.white,
+        color: Color(0xFFFFFFFF),
         shape: RoundedRectangleBorder(
           side: BorderSide(
               color: (isDesktop || isWebDesktop)
-                  ? Color(0xFFDCE4F0)
+                  ? Color(0xFFE2E8F0)
                   : Colors.transparent),
-          borderRadius: BorderRadius.all(Radius.circular(12.0)),
+          borderRadius: BorderRadius.all(Radius.circular(8.0)),
         )),
   ).copyWith(
     extensions: <ThemeExtension<dynamic>>[
@@ -505,26 +505,26 @@ class MyTheme {
   static ThemeData darkTheme = ThemeData(
     useMaterial3: false,
     brightness: Brightness.dark,
-    hoverColor: Color(0xFF17233C),
+    hoverColor: Color(0xFF232329),
     scaffoldBackgroundColor: obsidianCanvas,
-    dialogBackgroundColor: obsidianSurface,
-    dividerColor: Color(0xFF1B2842),
+    dialogBackgroundColor: Color(0xFF18181B),
+    dividerColor: Color(0xFF27272A),
     appBarTheme: AppBarTheme(
       backgroundColor: obsidianSurface,
-      foregroundColor: Color(0xFFF8FAFC),
+      foregroundColor: Color(0xFFF4F4F5),
       elevation: 0,
       shadowColor: Colors.transparent,
     ),
     bottomNavigationBarTheme: BottomNavigationBarThemeData(
       backgroundColor: obsidianSurface,
-      selectedItemColor: cyanGlow,
-      unselectedItemColor: Color(0xFF64748B),
+      selectedItemColor: Color(0xFF3B82F6),
+      unselectedItemColor: Color(0xFF71717A),
       elevation: 0,
     ),
     dialogTheme: DialogTheme(
-      elevation: 24,
+      elevation: 12,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20.0),
+        borderRadius: BorderRadius.circular(12.0),
         side: BorderSide(
           width: 1,
           color: obsidianBorder,
@@ -534,44 +534,44 @@ class MyTheme {
     scrollbarTheme: scrollbarThemeDark,
     inputDecorationTheme: (isDesktop || isWebDesktop)
         ? InputDecorationTheme(
-            fillColor: Color(0xFF0E1628),
+            fillColor: Color(0xFF121215),
             filled: true,
             isDense: true,
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(8),
               borderSide: BorderSide(color: obsidianBorder),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(8),
               borderSide: BorderSide(color: obsidianBorder),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: cyanGlow, width: 1.5),
+              borderRadius: BorderRadius.circular(8),
+              borderSide: BorderSide(color: Color(0xFF3B82F6), width: 1.4),
             ),
           )
         : null,
     textTheme: const TextTheme(
       titleLarge: TextStyle(
-          fontSize: 19,
+          fontSize: 18,
           fontWeight: FontWeight.w600,
-          color: Color(0xFFF8FAFC)),
-      titleSmall: TextStyle(fontSize: 14, color: Color(0xFFE2E8F0)),
+          color: Color(0xFFF4F4F5)),
+      titleSmall: TextStyle(fontSize: 14, color: Color(0xFFE4E4E7)),
       bodySmall:
-          TextStyle(fontSize: 12, color: Color(0xFF94A3B8), height: 1.35),
+          TextStyle(fontSize: 12, color: Color(0xFFA1A1AA), height: 1.35),
       bodyMedium:
-          TextStyle(fontSize: 14, color: Color(0xFFE2E8F0), height: 1.35),
+          TextStyle(fontSize: 14, color: Color(0xFFE4E4E7), height: 1.35),
       labelLarge: TextStyle(
         fontSize: 15.0,
         fontWeight: FontWeight.w600,
-        color: cyanGlow,
+        color: Color(0xFF3B82F6),
       ),
     ),
     cardColor: obsidianCard,
-    hintColor: Color(0xFF64748B),
+    hintColor: Color(0xFF71717A),
     visualDensity: VisualDensity.adaptivePlatformDensity,
     tabBarTheme: const TabBarTheme(
-      labelColor: Color(0xFFF8FAFC),
+      labelColor: Color(0xFFF4F4F5),
     ),
     tooltipTheme: tooltipTheme(),
     splashColor: (isDesktop || isWebDesktop) ? Colors.transparent : null,
@@ -581,10 +581,10 @@ class MyTheme {
         ? TextButtonThemeData(
             style: TextButton.styleFrom(
               splashFactory: NoSplash.splashFactory,
-              disabledForegroundColor: Color(0xFF64748B),
-              foregroundColor: Color(0xFFE2E8F0),
+              disabledForegroundColor: Color(0xFF71717A),
+              foregroundColor: Color(0xFFE4E4E7),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12.0),
+                borderRadius: BorderRadius.circular(8.0),
               ),
             ),
           )
@@ -594,10 +594,10 @@ class MyTheme {
         backgroundColor: accent,
         foregroundColor: Colors.white,
         elevation: 0,
-        disabledForegroundColor: Color(0xFF64748B),
-        disabledBackgroundColor: Color(0xFF17233C),
+        disabledForegroundColor: Color(0xFF71717A),
+        disabledBackgroundColor: Color(0xFF232329),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10.0),
+          borderRadius: BorderRadius.circular(8.0),
         ),
       ),
     ),
@@ -605,10 +605,10 @@ class MyTheme {
       style: OutlinedButton.styleFrom(
         backgroundColor: obsidianCard,
         side: BorderSide(color: obsidianBorder, width: 1),
-        disabledForegroundColor: Color(0xFF64748B),
-        foregroundColor: Color(0xFFE2E8F0),
+        disabledForegroundColor: Color(0xFF71717A),
+        foregroundColor: Color(0xFFE4E4E7),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10.0),
+          borderRadius: BorderRadius.circular(8.0),
         ),
       ),
     ),
@@ -620,16 +620,16 @@ class MyTheme {
         style: MenuStyle(
             backgroundColor: MaterialStatePropertyAll(obsidianSurface))),
     colorScheme: ColorScheme.dark(
-      primary: cyanGlow,
-      secondary: indigoPulse,
+      primary: Color(0xFF3B82F6),
+      secondary: accent,
       background: obsidianSurface,
       surface: obsidianCard,
     ),
     popupMenuTheme: PopupMenuThemeData(
-        color: Color(0xFF0E1628),
+        color: Color(0xFF18181B),
         shape: RoundedRectangleBorder(
           side: BorderSide(color: obsidianBorder),
-          borderRadius: BorderRadius.all(Radius.circular(12.0)),
+          borderRadius: BorderRadius.all(Radius.circular(8.0)),
         )),
   ).copyWith(
     extensions: <ThemeExtension<dynamic>>[

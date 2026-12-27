@@ -22,3 +22,65 @@ jobs:
       upload-artifact: true
       upload-tag: ${{ github.event_name == 'workflow_dispatch' && inputs.release-tag || github.ref_name }}
       publish-update-metadata: false
+
+  rename-release-assets:
+    needs: [build-pcstore-remote]
+    if: always()
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.release-tag || github.ref_name }}
+    steps:
+      - name: Rename release binaries to PCStoreRemote filenames
+        run: |
+          set -euo pipefail
+          mkdir -p raw renamed
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG not found; skipping asset rename."
+            exit 0
+          fi
+
+          gh release download "$TAG" -D raw || true
+
+          map_file() {
+            local pattern="$1"
+            local target="$2"
+            local match
+            match=$(find raw -maxdepth 1 -type f -name "$pattern" | head -n 1 || true)
+            if [[ -n "$match" ]]; then
+              cp "$match" "renamed/$target"
+              echo "Mapped $(basename "$match") -> $target"
+            fi
+          }
+
+          # Windows
+          map_file 'rustdesk-*-x86_64.exe'          'PCStoreRemote-Setup-x64.exe'
+          map_file 'rustdesk-*-x86_64.msi'          'PCStoreRemote-x64.msi'
+          map_file 'rustdesk-*-aarch64.exe'         'PCStoreRemote-ARM64.exe'
+          map_file 'rustdesk-*-aarch64.msi'         'PCStoreRemote-ARM64.msi'
+
+          # Android
+          map_file 'rustdesk-*-aarch64.apk'         'PCStoreRemote-Android.apk'
+          map_file 'rustdesk-*-armv7.apk'           'PCStoreRemote-Android-armv7.apk'
+          map_file 'rustdesk-*-x86_64.apk'          'PCStoreRemote-Android-x86_64.apk'
+
+          # macOS
+          map_file 'rustdesk-*-aarch64.dmg'         'PCStoreRemote-macOS-arm64.dmg'
+          map_file 'rustdesk-*-x86_64.dmg'          'PCStoreRemote-macOS-x64.dmg'
+
+          # Linux
+          map_file 'rustdesk-*-x86_64.deb'          'PCStoreRemote-Linux-x64.deb'
+          map_file 'rustdesk-*-x86_64.AppImage'     'PCStoreRemote-Linux-x64.AppImage'
+          map_file 'rustdesk-*-x86_64.pkg.tar.zst'  'PCStoreRemote-Linux-x64.pkg.tar.zst'
+          map_file 'rustdesk-*-x86_64.rpm'          'PCStoreRemote-Linux-x64.rpm'
+
+          if ls renamed/* >/dev/null 2>&1; then
+            gh release upload "$TAG" renamed/* --clobber
+          fi
+
+          # Remove upstream rustdesk-* and sbom filenames from the release
+          for old in $(gh release view "$TAG" --json assets --jq '.assets[].name' | grep -E '^(rustdesk-.*|rustdesk\.sbom\.json)$' || true); do
+            gh release delete-asset "$TAG" "$old" --yes || true
+          done

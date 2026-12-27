@@ -2572,6 +2572,12 @@ pub fn apply_pcstore_defaults() {
     }
 
     {
+        let mut hard = config::HARD_SETTINGS.write().unwrap();
+        hard.entry("disable-account".to_owned())
+            .or_insert_with(|| "Y".to_owned());
+    }
+
+    {
         let mut default_local = config::DEFAULT_LOCAL_SETTINGS.write().unwrap();
         default_local
             .entry("theme".to_owned())
